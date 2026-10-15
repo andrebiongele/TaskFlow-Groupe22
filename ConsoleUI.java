@@ -24,3 +24,13 @@ public class ConsoleUI {
         }
     }
 }
+
+public void completerTache(int id) {
+    try {
+        taskManager.marquerCommeTerminee(id);
+        System.out.println("Tâche #" + id + " marquée comme terminée avec succès.");
+    } catch (IllegalArgumentException | IllegalStateException e) {
+        // US 03 : Message d'alerte explicite
+        System.out.println(e.getMessage());
+    }
+}
