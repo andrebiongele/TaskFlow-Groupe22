@@ -12,6 +12,15 @@ public class TaskManager {
 
     // Prochain identifiant à attribuer
     private int prochainId = 1;
+    // Méthode utilitaire : retrouve une tâche par son id
+private Task trouverTache(int id) {
+    for (Task t : taches) {
+        if (t.getId() == id) {
+            return t;
+        }
+    }
+    throw new IllegalArgumentException("Aucune tâche avec l'identifiant " + id);
+}
 
     // US01 - Ajouter une tache
     public Task ajouterTache(
@@ -24,20 +33,19 @@ public class TaskManager {
 
     // US02 - Afficher les tâches
     public List<Task> obtenirToutesLesTaches() {
-        throw new UnsupportedOperationException(
-            "Afficher les tâches: non implémenté");
+        return List.copyOf(taches);
     }
 
     // US04 - Terminer une tâche
     public void terminerTache(int id) {
-        throw new UnsupportedOperationException(
-            "Terminer une tâche: non implémenté");
+        Task t = trouverTache(id);
+        t.terminer(t.getStatus());
     }
 
     // US05 - Modifier la priorité
     public void modifierPriorite(int id, Priorite priorite) {
-        throw new UnsupportedOperationException(
-            "Modifier la priorité: non implémenté");
+        Task t = trouverTache(id);
+        t.setPriorite(priorite);
     }
 
     // US06 et US07 - Définir ou modifier l'échéance
