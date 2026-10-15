@@ -49,7 +49,7 @@ public class Task {
     public Priorite getPriorite(){
         return priorite;
     }
-    public LocalDate getLocalDate(){
+    public LocalDate getEcheance(){
         return echeance;
     }
     public Status getStatus(){

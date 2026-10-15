@@ -1,5 +1,8 @@
 
 package taskflow;
+import java.time.LocalDate;
+import java.time.format.DateTimeParseException;
+import java.util.Locale;
 
 import java.util.Scanner;
 
@@ -14,30 +17,140 @@ public class ConsoleUI {
         this.scanner = new Scanner(System.in);
     }
 
-    // Démarrer l'interface console
+
     public void demarrer() {
-        throw new UnsupportedOperationException(
-            "Menu principal non implémenté");
+
+        while (true) {
+
+            afficherMenu();
+
+            int choix = demanderChoix();
+
+            switch (choix) {
+
+                case 1 -> demanderInformationsTache();
+
+                case 0 -> {
+                    System.out.println("Au revoir !");
+                    return;
+                }
+
+                default -> System.out.println(
+                    "Erreur : option invalide."
+                );
+            }
+        }
     }
 
-    // Afficher le menu
     private void afficherMenu() {
-        throw new UnsupportedOperationException(
-            "Afficher le menu : non implémenté");
+
+        System.out.println("\n========== TASKFLOW ==========");
+        System.out.println("1. Ajouter une tâche");
+        System.out.println("0. Quitter");
+        System.out.println("==============================");
     }
 
-    // Récupérer le choix utilisateur
     private int demanderChoix() {
-        throw new UnsupportedOperationException(
-            "Saisie du choix : non implémentée");
+
+        System.out.print("Votre choix : ");
+
+        String saisie = scanner.nextLine().trim();
+
+        try {
+            return Integer.parseInt(saisie);
+        } catch (NumberFormatException e) {
+            return -1;
+        }
     }
+
 
     // Demander les informations d'une nouvelle tâche
-    private void demanderInformationsTache() {
-        throw new UnsupportedOperationException(
-            "Saisie d'une tâche : non implémentée");
-    }
 
+    private void demanderInformationsTache() {
+
+        while (true) {
+
+            System.out.println("\n====== AJOUTER UNE TÂCHE ======");
+            System.out.println("Tapez /annuler pour annuler l'ajout.");
+
+            // 1. Demander le titre
+            System.out.print("Titre : ");
+            String titre = scanner.nextLine().trim();
+
+            if (titre.equalsIgnoreCase("/annuler")) {
+                return;
+            }
+
+            if (titre.isBlank()) {
+                System.out.println("Erreur : le titre est obligatoire.");
+                continue;
+            }
+
+            // 2. Demander la priorité
+            System.out.print(
+                "Priorité (BASSE/NORMALE/ELEVEE) [NORMALE] : "
+            );
+
+            String saisiePriorite = scanner.nextLine().trim();
+
+            if (saisiePriorite.equalsIgnoreCase("/annuler")) {
+                return;
+            }
+
+            Priorite priorite;
+
+            try {
+                priorite = saisiePriorite.isEmpty()
+                    ? Priorite.NORMALE
+                    : Priorite.valueOf(
+                        saisiePriorite.toUpperCase(Locale.ROOT)
+                                    .replace('É', 'E')
+                    );
+            } catch (IllegalArgumentException e) {
+                System.out.println("Erreur : priorité invalide.");
+                continue;
+            }
+
+            // 3. Demander l'échéance
+            System.out.print(
+                "Échéance (AAAA-MM-JJ, facultative) : "
+            );
+
+            String saisieDate = scanner.nextLine().trim();
+
+            if (saisieDate.equalsIgnoreCase("/annuler")) {
+                return;
+            }
+
+            LocalDate echeance = null;
+
+            try {
+                if (!saisieDate.isEmpty()) {
+                    echeance = LocalDate.parse(saisieDate);
+                }
+            } catch (DateTimeParseException e) {
+                System.out.println("Erreur : date invalide.");
+                continue;
+            }
+
+            // 4. Créer la tâche
+            try {
+                Task tache = taskManager.ajouterTache(
+                    titre, priorite, echeance
+                );
+
+                System.out.println(
+                    "Tâche créée avec succès ! Identifiant : "
+                    + tache.getId()
+                );
+
+                return;
+
+            } catch (IllegalArgumentException e) {
+                System.out.println("Erreur : " + e.getMessage());
+            }
+        }
+    }
     // Afficher la liste des tâches
     private void afficherTaches() {
         throw new UnsupportedOperationException(
