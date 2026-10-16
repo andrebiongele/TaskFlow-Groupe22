@@ -1,9 +1,9 @@
 package taskflow;
+
+import java.io.IOException;
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
 import java.util.Locale;
-
-import java.io.IOException;
 import java.util.Scanner;
 
 public class ConsoleUI {
@@ -12,13 +12,17 @@ public class ConsoleUI {
     private final TaskManager taskManager;
     private final FileManager fileManager;
 
-    
+    // Constructeur d'origine (surcomposé pour compatibilité avec Main.java)
+    public ConsoleUI(TaskManager taskManager) {
+        this(taskManager, null);
+    }
+
+    // Constructeur complet avec FileManager
     public ConsoleUI(TaskManager taskManager, FileManager fileManager) {
         this.taskManager = taskManager;
         this.fileManager = fileManager;
         this.scanner = new Scanner(System.in);
     }
-
 
     public void demarrer() {
 
@@ -65,9 +69,7 @@ public class ConsoleUI {
         }
     }
 
-
     // Demander les informations d'une nouvelle tâche
-
     private void demanderInformationsTache() {
 
         while (true) {
@@ -153,6 +155,7 @@ public class ConsoleUI {
             }
         }
     }
+
     // Afficher la liste des tâches
     private void afficherTaches() {
         throw new UnsupportedOperationException(
@@ -165,31 +168,30 @@ public class ConsoleUI {
     }
 
     // ==========================================
-    // MÉTHODES AJOUTÉES (US 09 et US 03)
+    // MÉTHODES AJOUTÉES (US 09)
     // ==========================================
 
     /**
      * US09 - Capturer les erreurs d'écriture lors de la sauvegarde
      */
     public void sauvegarderTaches() {
+        if (fileManager == null) {
+            afficherMessage("Erreur : Le gestionnaire de fichiers n'est pas configuré.");
+            return;
+        }
         try {
             fileManager.sauvegarder(taskManager.obtenirToutesLesTaches());
             afficherMessage("Sauvegarde effectuée avec succès.");
         } catch (IOException e) {
-            // US 09 : On attrape l'erreur d'écriture et on informe clairement l'utilisateur
             afficherMessage("Erreur : Impossible de sauvegarder les tâches. " + e.getMessage());
         }
     }
 
-  /**
-     * US03 - Gérer les erreurs de statut
-     */
     public void completerTache(int id) {
         try {
-            taskManager.terminerTache(id); // <--- Remplacé 'marquerCommeTerminee' par 'terminerTache'
+            taskManager.terminerTache(id);
             afficherMessage("Tâche #" + id + " marquée comme terminée avec succès.");
         } catch (IllegalArgumentException | IllegalStateException e) {
-            // US 03 : Message d'alerte explicite
             afficherMessage(e.getMessage());
         }
     }

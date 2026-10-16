@@ -17,7 +17,6 @@ public class FileManager {
 
     private final Path chemin;
 
-    // Constructeur officiel de l'équipe
     public FileManager(Path chemin) {
         this.chemin = Objects.requireNonNull(
             chemin,
@@ -25,16 +24,11 @@ public class FileManager {
         );
     }
 
-    /**
-     * US14 - Sauvegarder la liste des tâches dans le fichier local
-     */
     public void sauvegarder(List<Task> taches) throws IOException {
         Properties props = new Properties();
 
-        // 1. Enregistrer le nombre total de tâches
         props.setProperty("task.count", String.valueOf(taches.size()));
 
-        // 2. Parcourir chaque tâche et enregistrer ses attributs
         for (int i = 0; i < taches.size(); i++) {
             Task t = taches.get(i);
             String prefixe = "task." + (i + 1) + ".";
@@ -46,34 +40,28 @@ public class FileManager {
             String echeanceStr = (t.getEcheance() != null) ? t.getEcheance().toString() : "";
             props.setProperty(prefixe + "echeance", echeanceStr);
 
-            props.setProperty(prefixe + "statut", t.getStatut().name());
+            // Utilisation de t.getStatus().name() au lieu de t.getStatut()
+            props.setProperty(prefixe + "statut", t.getStatus().name());
         }
 
-        // 3. S'assurer que le dossier parent existe
         if (chemin.getParent() != null) {
             Files.createDirectories(chemin.getParent());
         }
 
-        // 4. Écrire le fichier au format UTF-8
         try (BufferedWriter writer = Files.newBufferedWriter(chemin, StandardCharsets.UTF_8)) {
             props.store(writer, "Fichier de donnees TaskFlow");
         }
     }
 
-    /**
-     * US12 - Charger les tâches au démarrage (Démarrage propre)
-     */
     public List<Task> charger() throws IOException {
         List<Task> taches = new ArrayList<>();
 
-        // Si le fichier n'existe pas, démarrer avec une liste vide
         if (!Files.exists(chemin)) {
             return taches;
         }
 
         Properties props = new Properties();
 
-        // Lecture UTF-8
         try (BufferedReader reader = Files.newBufferedReader(chemin, StandardCharsets.UTF_8)) {
             props.load(reader);
         } catch (Exception e) {
@@ -103,7 +91,8 @@ public class FileManager {
 
                 int id = Integer.parseInt(idStr.trim());
                 Priorite priorite = Priorite.valueOf(prioriteStr.trim());
-                Statut statut = Statut.valueOf(statutStr.trim());
+                // Utilisation de Status (avec S) au lieu de Statut
+                Status statut = Status.valueOf(statutStr.trim());
 
                 LocalDate echeance = null;
                 if (echeanceStr != null && !echeanceStr.trim().isEmpty()) {
@@ -113,7 +102,7 @@ public class FileManager {
                 Task task = new Task(id, titre, priorite, echeance, statut);
                 taches.add(task);
             }
-        } catch (NumberFormatException | DateTimeParseException | IllegalArgumentException e) {
+        } catch (DateTimeParseException | IllegalArgumentException e) {
             throw new IOException("Fichier de données mal formé ou contient des valeurs invalides.", e);
         }
 
