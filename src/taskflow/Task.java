@@ -49,7 +49,7 @@ public class Task {
     public Priorite getPriorite(){
         return priorite;
     }
-    public LocalDate getLocalDate(){
+    public LocalDate getEcheance(){
         return echeance;
     }
     public Status getStatus(){
@@ -65,7 +65,7 @@ public class Task {
     }
 
     //marquer la tache comme "done"
-    public void terminer(Status status){
+    public void terminer(){
         if(status == Status.TERMINEE){
             throw new IllegalArgumentException("Cette tache est deja terminee");
         }

@@ -26,3 +26,6 @@ replay_pid*
 
 # Dossier de compilation
 out/
+
+# Fichiers Tests
+/TestAjout.java

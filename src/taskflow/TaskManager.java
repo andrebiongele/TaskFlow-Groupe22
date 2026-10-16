@@ -18,8 +18,25 @@ public class TaskManager {
             String titre,
             Priorite priorite,
             LocalDate echeance) {
-        throw new UnsupportedOperationException(
-            "Ajouter une tâche: non implémenté");
+    
+        // 1. Creer la nouvelle tâche
+
+        Task nouvelleTache = new Task(
+            prochainId,
+            titre,
+            priorite,
+            echeance
+        );
+
+        // 2. Ajouter la tâche à la liste
+        taches.add(nouvelleTache);
+
+        // 3. Préparer le prochain identifiant
+        prochainId++;
+
+        // 4. Retourner la tâche créée
+        return nouvelleTache;
+           
     }
 
     // US02 - Afficher les tâches
