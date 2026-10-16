@@ -65,7 +65,7 @@ public class Task {
     }
 
     //marquer la tache comme "done"
-    public void terminer(Status status){
+    public void terminer(){
         if(status == Status.TERMINEE){
             throw new IllegalArgumentException("Cette tache est deja terminee");
         }
