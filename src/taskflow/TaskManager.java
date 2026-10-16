@@ -42,9 +42,21 @@ public class TaskManager {
 
     // US06 et US07 - Définir ou modifier l'échéance
     public void definirEcheance(int id, LocalDate echeance) {
-        throw new UnsupportedOperationException(
-            "Définir l'échéance: non implémenté");
+    if (echeance == null) {
+        throw new IllegalArgumentException(
+            "Erreur : une échéance est obligatoire.");
     }
+
+    for (Task t : taches) {
+        if (t.getId() == id) {
+            t.setEcheance(echeance);
+            return;
+        }
+    }
+
+    throw new IllegalArgumentException(
+        "Erreur : aucune tâche trouvée avec l'identifiant " + id);
+}
 
     // US08 - Retirer une échéance
     public void retirerEcheance(int id) {
