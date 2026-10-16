@@ -1,9 +1,9 @@
-
 package taskflow;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 public class TaskManager {
 
@@ -22,16 +22,27 @@ public class TaskManager {
             "Ajouter une tâche: non implémenté");
     }
 
-    // US02 - Afficher les tâches
+    // US02 - Afficher les tâches (Implémenté pour la sauvegarde/affichage)
     public List<Task> obtenirToutesLesTaches() {
-        throw new UnsupportedOperationException(
-            "Afficher les tâches: non implémenté");
+        return taches;
     }
 
-    // US04 - Terminer une tâche
-    public void terminerTache(int id) {
-        throw new UnsupportedOperationException(
-            "Terminer une tâche: non implémenté");
+    // US03 & US04 - Terminer une tâche (avec gestion des erreurs de la US03)
+    public void terminerTache(int id) throws IllegalArgumentException, IllegalStateException {
+        Optional<Task> optTask = taches.stream()
+                .filter(t -> t.getId() == id)
+                .findFirst();
+
+        if (optTask.isEmpty()) {
+            throw new IllegalArgumentException("Erreur : Aucun identifiant correspondant à " + id + " n'a été trouvé.");
+        }
+
+        Task task = optTask.get();
+        if (task.getStatut() == Statut.TERMINE) {
+            throw new IllegalStateException("Erreur : La tâche #" + id + " est déjà marquée comme terminée.");
+        }
+
+        task.setStatut(Statut.TERMINE);
     }
 
     // US05 - Modifier la priorité
@@ -52,9 +63,16 @@ public class TaskManager {
             "Retirer l'échéance : non implémenté");
     }
 
-    // US13 - Charger les tâches en mémoire
+    // US12 & US13 - Charger les tâches en mémoire (Démarrage propre)
     public void chargerTaches(List<Task> tachesChargees) {
-        throw new UnsupportedOperationException(
-            "Charger les tâches : non implémenté");
+        this.taches.clear();
+        if (tachesChargees != null) {
+            this.taches.addAll(tachesChargees);
+            // Ajuste le prochain ID pour ne pas avoir de doublons d'ID lors des créations futures
+            this.prochainId = tachesChargees.stream()
+                    .mapToInt(Task::getId)
+                    .max()
+                    .orElse(0) + 1;
+        }
     }
 }
