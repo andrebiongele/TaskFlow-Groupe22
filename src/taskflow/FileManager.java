@@ -1,118 +1,143 @@
 package taskflow;
 
-import java.io.BufferedReader;
-import java.io.BufferedWriter;
 import java.io.IOException;
+import java.io.Reader;
+import java.io.Writer;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.AtomicMoveNotSupportedException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
 import java.util.Properties;
+import java.util.Set;
 
 public class FileManager {
 
     private final Path chemin;
 
-    // Constructeur
     public FileManager(Path chemin) {
-        this.chemin = Objects.requireNonNull(
-                chemin,
-                "Le chemin du fichier est obligatoire."
-        );
+        this.chemin = Objects.requireNonNull(chemin, "Chemin obligatoire");
     }
 
-    // US14 - Sauvegarder les tâches
+    // US14 : enregistrer les tâches dans un fichier .properties (UTF-8).
     public void sauvegarder(List<Task> taches) throws IOException {
+        Objects.requireNonNull(taches, "Liste de tâches obligatoire");
+
         Properties props = new Properties();
+        props.setProperty("task.count", Integer.toString(taches.size()));
 
-        // 1. Enregistrer le nombre total de tâches
-        props.setProperty("task.count", String.valueOf(taches.size()));
-
-        // 2. Parcourir chaque tâche et enregistrer ses attributs
         for (int i = 0; i < taches.size(); i++) {
-            Task t = taches.get(i);
+            Task t = Objects.requireNonNull(taches.get(i), "Tâche nulle");
             String prefixe = "task." + (i + 1) + ".";
 
-            props.setProperty(prefixe + "id", String.valueOf(t.getId()));
+            props.setProperty(prefixe + "id", Integer.toString(t.getId()));
             props.setProperty(prefixe + "titre", t.getTitre());
             props.setProperty(prefixe + "priorite", t.getPriorite().name());
-
-            String echeanceStr = (t.getEcheance() != null) ? t.getEcheance().toString() : "";
-            props.setProperty(prefixe + "echeance", echeanceStr);
-
+            props.setProperty(prefixe + "echeance",
+                    t.getEcheance() == null ? "" : t.getEcheance().toString());
             props.setProperty(prefixe + "statut", t.getStatus().name());
         }
 
-        // 3. S'assurer que le dossier parent existe
-        if (chemin.getParent() != null) {
-            Files.createDirectories(chemin.getParent());
-        }
+        // Fichier temporaire dans le même dossier pour ne pas tronquer
+        // la sauvegarde précédente si l'écriture échoue.
+        Path dossier = chemin.toAbsolutePath().getParent();
+        Files.createDirectories(dossier);
+        Path temporaire = Files.createTempFile(dossier, "taskflow-", ".tmp");
 
-        // 4. Écrire le fichier au format UTF-8
-        try (BufferedWriter writer = Files.newBufferedWriter(chemin, StandardCharsets.UTF_8)) {
-            props.store(writer, "Fichier de donnees TaskFlow");
+        try {
+            try (Writer writer = Files.newBufferedWriter(
+                    temporaire, StandardCharsets.UTF_8)) {
+                props.store(writer, "Donnees TaskFlow");
+            }
+
+            try {
+                Files.move(temporaire, chemin,
+                        StandardCopyOption.ATOMIC_MOVE,
+                        StandardCopyOption.REPLACE_EXISTING);
+            } catch (AtomicMoveNotSupportedException e) {
+                Files.move(temporaire, chemin,
+                        StandardCopyOption.REPLACE_EXISTING);
+            }
+        } finally {
+            Files.deleteIfExists(temporaire);
         }
     }
 
-    // US12 et US13 - Recharger les tâches
+    // US12 : fichier absent -> liste vide.
+    // US03 : fichier illisible ou corrompu -> IOException, sans le modifier.
     public List<Task> charger() throws IOException {
-        List<Task> taches = new ArrayList<>();
-
-        // Si le fichier n'existe pas, démarrer avec une liste vide
-        if (!Files.exists(chemin)) {
-            return taches;
+        if (Files.notExists(chemin)) {
+            return new ArrayList<>();
         }
 
         Properties props = new Properties();
-
-        // Lecture UTF-8
-        try (BufferedReader reader = Files.newBufferedReader(chemin, StandardCharsets.UTF_8)) {
+        try (Reader reader = Files.newBufferedReader(
+                chemin, StandardCharsets.UTF_8)) {
             props.load(reader);
-        } catch (Exception e) {
-            throw new IOException("Erreur lors de la lecture du fichier de données : " + e.getMessage(), e);
+        } catch (IllegalArgumentException e) {
+            throw new IOException("Fichier de données corrompu.", e);
         }
 
-        String countStr = props.getProperty("task.count");
-        if (countStr == null) {
-            throw new IOException("Fichier corrompu ou mal formé : clé 'task.count' manquante.");
-        }
+        List<Task> taches = new ArrayList<>();
+        Set<Integer> identifiants = new HashSet<>();
 
         try {
-            int count = Integer.parseInt(countStr.trim());
+            String nombre = champObligatoire(props, "task.count");
+            int count = Integer.parseInt(nombre.trim());
+
+            if (count < 0) {
+                throw new IllegalArgumentException("task.count négatif");
+            }
+
+            // Chaque tâche contient exactement cinq propriétés.
+            if (props.size() != 1L + 5L * count) {
+                throw new IllegalArgumentException(
+                        "Nombre de propriétés incohérent avec task.count");
+            }
 
             for (int i = 1; i <= count; i++) {
                 String prefixe = "task." + i + ".";
+                int id = Integer.parseInt(
+                        champObligatoire(props, prefixe + "id").trim());
+                String titre = champObligatoire(props, prefixe + "titre");
+                Priorite priorite = Priorite.valueOf(
+                        champObligatoire(props, prefixe + "priorite").trim());
+                String dateTexte = champObligatoire(props, prefixe + "echeance");
+                Status status = Status.valueOf(
+                        champObligatoire(props, prefixe + "statut").trim());
 
-                String idStr = props.getProperty(prefixe + "id");
-                String titre = props.getProperty(prefixe + "titre");
-                String prioriteStr = props.getProperty(prefixe + "priorite");
-                String echeanceStr = props.getProperty(prefixe + "echeance");
-                String statutStr = props.getProperty(prefixe + "statut");
-
-                if (idStr == null || titre == null || prioriteStr == null || statutStr == null) {
-                    throw new IOException("Données manquantes pour la tâche " + i);
+                if (id <= 0 || !identifiants.add(id)) {
+                    throw new IllegalArgumentException(
+                            "Identifiant invalide ou dupliqué : " + id);
+                }
+                if (titre.isBlank()) {
+                    throw new IllegalArgumentException("Titre vide : tâche " + id);
                 }
 
-                int id = Integer.parseInt(idStr.trim());
-                Priorite priorite = Priorite.valueOf(prioriteStr.trim());
-                Status statut = Status.valueOf(statutStr.trim());
+                LocalDate echeance = dateTexte.isBlank()
+                        ? null
+                        : LocalDate.parse(dateTexte.trim());
 
-                LocalDate echeance = null;
-                if (echeanceStr != null && !echeanceStr.trim().isEmpty()) {
-                    echeance = LocalDate.parse(echeanceStr.trim());
-                }
-
-                Task task = new Task(id, titre, priorite, echeance, statut);
-                taches.add(task);
+                taches.add(new Task(id, titre, priorite, echeance, status));
             }
-        } catch (DateTimeParseException | IllegalArgumentException e) {
-            throw new IOException("Fichier de données mal formé ou contient des valeurs invalides.", e);
+        } catch (IllegalArgumentException | DateTimeParseException e) {
+            throw new IOException("Fichier de données invalide : " + e.getMessage(), e);
         }
 
         return taches;
+    }
+
+    private static String champObligatoire(Properties props, String cle) {
+        String valeur = props.getProperty(cle);
+        if (valeur == null) {
+            throw new IllegalArgumentException("Clé manquante : " + cle);
+        }
+        return valeur;
     }
 }
