@@ -30,6 +30,8 @@ public class ConsoleUI {
 
                 case 1 -> demanderInformationsTache();
 
+                case 2 -> demanderEcheance();
+
                 case 0 -> {
                     System.out.println("Au revoir !");
                     return;
@@ -46,6 +48,7 @@ public class ConsoleUI {
 
         System.out.println("\n========== TASKFLOW ==========");
         System.out.println("1. Ajouter une tâche");
+        System.out.println("2. Ajouter ou modifier une échéance");
         System.out.println("0. Quitter");
         System.out.println("==============================");
     }
@@ -151,6 +154,70 @@ public class ConsoleUI {
             }
         }
     }
+
+
+    private void demanderEcheance() {
+
+        while (true) {
+
+            System.out.println("\n===== GESTION DES ÉCHÉANCES =====");
+            System.out.println("Tapez /annuler pour revenir au menu.");
+
+            // 1. Demander l'identifiant
+            System.out.print("Identifiant de la tâche : ");
+            String saisieId = scanner.nextLine().trim();
+
+            if (saisieId.equalsIgnoreCase("/annuler")) {
+                return;
+            }
+
+            int id;
+
+            try {
+                id = Integer.parseInt(saisieId);
+            } catch (NumberFormatException e) {
+                System.out.println(
+                    "Erreur : l'identifiant doit être un entier."
+                );
+                continue;
+            }
+
+            // 2. Demander la nouvelle échéance
+            System.out.print("Échéance (AAAA-MM-JJ) : ");
+            String saisieDate = scanner.nextLine().trim();
+
+            if (saisieDate.equalsIgnoreCase("/annuler")) {
+                return;
+            }
+
+            // 3. Modifier la tâche
+            try {
+
+                LocalDate echeance = LocalDate.parse(saisieDate);
+
+                taskManager.definirEcheance(id, echeance);
+
+                System.out.println(
+                    "Échéance enregistrée avec succès pour la tâche #"
+                    + id
+                );
+
+                return;
+
+            } catch (DateTimeParseException e) {
+                System.out.println(
+                    "Erreur : date invalide. Format attendu : AAAA-MM-JJ."
+                );
+
+            } catch (IllegalArgumentException e) {
+                System.out.println(
+                    "Erreur : " + e.getMessage()
+                );
+            }
+        }
+    }
+
+
     // Afficher la liste des tâches
     private void afficherTaches() {
         throw new UnsupportedOperationException(
