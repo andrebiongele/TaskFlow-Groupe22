@@ -1,22 +1,29 @@
-
 package taskflow;
+
+import java.io.IOException;
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
 import java.util.Locale;
-
 import java.util.Scanner;
 
 public class ConsoleUI {
 
     private final Scanner scanner;
     private final TaskManager taskManager;
+    private FileManager fileManager;
 
-    // Constructeur
+    // Constructeur d'origine pour compatibilité
     public ConsoleUI(TaskManager taskManager) {
         this.taskManager = taskManager;
         this.scanner = new Scanner(System.in);
     }
 
+    // Nouveau constructeur pour l'injection du FileManager (US09)
+    public ConsoleUI(TaskManager taskManager, FileManager fileManager) {
+        this.taskManager = taskManager;
+        this.fileManager = fileManager;
+        this.scanner = new Scanner(System.in);
+    }
 
     public void demarrer() {
 
@@ -38,7 +45,7 @@ public class ConsoleUI {
                 }
 
                 default -> System.out.println(
-                    "Erreur : option invalide."
+                        "Erreur : option invalide."
                 );
             }
         }
@@ -66,9 +73,7 @@ public class ConsoleUI {
         }
     }
 
-
     // Demander les informations d'une nouvelle tâche
-
     private void demanderInformationsTache() {
 
         while (true) {
@@ -91,7 +96,7 @@ public class ConsoleUI {
 
             // 2. Demander la priorité
             System.out.print(
-                "Priorité (BASSE/NORMALE/ELEVEE) [NORMALE] : "
+                    "Priorité (BASSE/NORMALE/ELEVEE) [NORMALE] : "
             );
 
             String saisiePriorite = scanner.nextLine().trim();
@@ -104,11 +109,11 @@ public class ConsoleUI {
 
             try {
                 priorite = saisiePriorite.isEmpty()
-                    ? Priorite.NORMALE
-                    : Priorite.valueOf(
-                        saisiePriorite.toUpperCase(Locale.ROOT)
-                                    .replace('É', 'E')
-                    );
+                        ? Priorite.NORMALE
+                        : Priorite.valueOf(
+                                saisiePriorite.toUpperCase(Locale.ROOT)
+                                        .replace('É', 'E')
+                        );
             } catch (IllegalArgumentException e) {
                 System.out.println("Erreur : priorité invalide.");
                 continue;
@@ -116,7 +121,7 @@ public class ConsoleUI {
 
             // 3. Demander l'échéance
             System.out.print(
-                "Échéance (AAAA-MM-JJ, facultative) : "
+                    "Échéance (AAAA-MM-JJ, facultative) : "
             );
 
             String saisieDate = scanner.nextLine().trim();
@@ -139,12 +144,12 @@ public class ConsoleUI {
             // 4. Créer la tâche
             try {
                 Task tache = taskManager.ajouterTache(
-                    titre, priorite, echeance
+                        titre, priorite, echeance
                 );
 
                 System.out.println(
-                    "Tâche créée avec succès ! Identifiant : "
-                    + tache.getId()
+                        "Tâche créée avec succès ! Identifiant : "
+                                + tache.getId()
                 );
 
                 return;
@@ -154,7 +159,6 @@ public class ConsoleUI {
             }
         }
     }
-
 
     private void demanderEcheance() {
 
@@ -177,7 +181,7 @@ public class ConsoleUI {
                 id = Integer.parseInt(saisieId);
             } catch (NumberFormatException e) {
                 System.out.println(
-                    "Erreur : l'identifiant doit être un entier."
+                        "Erreur : l'identifiant doit être un entier."
                 );
                 continue;
             }
@@ -198,34 +202,62 @@ public class ConsoleUI {
                 taskManager.definirEcheance(id, echeance);
 
                 System.out.println(
-                    "Échéance enregistrée avec succès pour la tâche #"
-                    + id
+                        "Échéance enregistrée avec succès pour la tâche #"
+                                + id
                 );
 
                 return;
 
             } catch (DateTimeParseException e) {
                 System.out.println(
-                    "Erreur : date invalide. Format attendu : AAAA-MM-JJ."
+                        "Erreur : date invalide. Format attendu : AAAA-MM-JJ."
                 );
 
             } catch (IllegalArgumentException e) {
                 System.out.println(
-                    "Erreur : " + e.getMessage()
+                        "Erreur : " + e.getMessage()
                 );
             }
         }
     }
 
-
     // Afficher la liste des tâches
     private void afficherTaches() {
         throw new UnsupportedOperationException(
-            "Affichage des tâches : non implémenté");
+                "Affichage des tâches : non implémenté");
     }
 
     // Afficher un message
     private void afficherMessage(String message) {
         System.out.println(message);
+    }
+
+    // ==========================================
+    // MÉTHODES AJOUTÉES (US 09)
+    // ==========================================
+
+    /**
+     * US09 - Capturer les erreurs d'écriture lors de la sauvegarde
+     */
+    public void sauvegarderTaches() {
+        if (fileManager == null) {
+            afficherMessage("Erreur : Le gestionnaire de fichiers n'est pas configuré.");
+            return;
+        }
+        try {
+            fileManager.sauvegarder(taskManager.obtenirToutesLesTaches());
+            afficherMessage("Sauvegarde effectuée avec succès.");
+        } catch (IOException e) {
+            afficherMessage("Erreur : Impossible de sauvegarder les tâches. " + e.getMessage());
+        }
+    }
+
+    public void completerTache(int id) {
+        try {
+            taskManager.terminerTache(id);
+            afficherMessage("Tâche #" + id + " marquée comme terminée avec succès.");
+        } catch (IllegalArgumentException | IllegalStateException e) {
+            afficherMessage(e.getMessage());
+        }
     }
 }
