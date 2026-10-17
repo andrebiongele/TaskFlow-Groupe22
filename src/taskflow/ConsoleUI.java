@@ -32,6 +32,8 @@ public class ConsoleUI {
 
                 case 2 -> demanderEcheance();
 
+                case 3 -> demanderRetraitEcheance();
+
                 case 0 -> {
                     System.out.println("Au revoir !");
                     return;
@@ -49,6 +51,7 @@ public class ConsoleUI {
         System.out.println("\n========== TASKFLOW ==========");
         System.out.println("1. Ajouter une tâche");
         System.out.println("2. Ajouter ou modifier une échéance");
+        System.out.println("3. Retirer une échéance");
         System.out.println("0. Quitter");
         System.out.println("==============================");
     }
@@ -216,6 +219,35 @@ public class ConsoleUI {
             }
         }
     }
+
+    // 4. Retirer une échéance
+private void demanderRetraitEcheance() {
+
+    System.out.println("\n===== RETIRER UNE ÉCHÉANCE =====");
+    System.out.print("Identifiant de la tâche (/annuler pour revenir) : ");
+
+    String saisie = scanner.nextLine().trim();
+
+    if (saisie.equalsIgnoreCase("/annuler")) {
+        return;
+    }
+
+    try {
+        int id = Integer.parseInt(saisie);
+
+        taskManager.retirerEcheance(id);
+
+        System.out.println(
+            "Échéance retirée avec succès pour la tâche #" + id
+        );
+
+    } catch (NumberFormatException e) {
+        System.out.println("Erreur : l'identifiant doit être un entier.");
+
+    } catch (IllegalArgumentException e) {
+        System.out.println("Erreur : " + e.getMessage());
+    }
+}
 
 
     // Afficher la liste des tâches

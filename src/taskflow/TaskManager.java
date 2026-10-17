@@ -77,9 +77,14 @@ public class TaskManager {
 
     // US08 - Retirer une échéance
     public void retirerEcheance(int id) {
-        throw new UnsupportedOperationException(
-            "Retirer l'échéance : non implémenté");
+    for (Task t : taches) {
+        if (t.getId() == id) {
+            t.setEcheance(null);
+            return;
+        }
     }
+    throw new IllegalArgumentException("Tâche introuvable : " + id);
+}
 
     // US13 - Charger les tâches en mémoire
     public void chargerTaches(List<Task> tachesChargees) {
