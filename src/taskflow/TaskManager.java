@@ -94,13 +94,20 @@ public class TaskManager {
 
     // US13 - Charger les tâches en mémoire
     public void chargerTaches(List<Task> tachesChargees) {
-        this.taches.clear();
-        if (tachesChargees != null) {
-            this.taches.addAll(tachesChargees);
-            this.prochainId = tachesChargees.stream()
-                    .mapToInt(Task::getId)
-                    .max()
-                    .orElse(0) + 1;
+
+        if (tachesChargees == null) {
+            throw new IllegalArgumentException(
+                "La liste de tâches ne peut pas être nulle."
+            );
         }
+
+        int nouvelId = tachesChargees.stream()
+                .mapToInt(Task::getId)
+                .max()
+                .orElse(0) + 1;
+
+        this.taches.clear();
+        this.taches.addAll(tachesChargees);
+        this.prochainId = nouvelId;
     }
 }
