@@ -22,3 +22,38 @@ depuis l'application Java en console.
 
 Les résultats observés doivent être consignés après
 l'exécution de chaque scénario.
+
+## US10 — Quitter proprement l'application
+
+**Objectif :** permettre à l'utilisateur de fermer l'application avec l'option `0`, sans exception ni blocage.
+
+| Référence | Scénario de vérification manuelle | Résultat attendu | Résultat |
+|---|---|---|---|
+| US10-T01 | Au menu principal, saisir `0`. | Le message « Au revoir ! » s'affiche et l'application se termine normalement. | Réussi |
+| US10-T02 | Au menu principal, saisir `99`. | Un message « Erreur : option invalide. » s'affiche et le menu réapparaît. | Réussi |
+| US10-T03 | Ajouter une tâche valide avec l'option `1`, puis saisir `0`. | La tâche est créée et l'application se termine normalement après l'affichage du message de sortie. | Réussi |
+
+**Bilan US10 :** les trois scénarios ci-dessus ont été exécutés avec succès. L'option `0` quitte la boucle du menu via `return`. Une sauvegarde automatique n'est pas attendue dans cette User Story.
+
+## US06 — Ajouter une échéance
+**Précondition :** créer une tâche dans l'application et relever son identifiant.
+
+| Référence | Scénario de vérification manuelle | Résultat attendu | Résultat |
+|---|---|---|---|
+| US06-T01 | Choisir l'option de gestion des échéances, saisir l'identifiant existant et `2026-10-20`. | Message confirmant l'enregistrement de l'échéance. | À vérifier |
+| US06-T02 | Saisir une date passée valide, par exemple `2025-01-15`. | La date est acceptée : les échéances passées sont autorisées. | À vérifier |
+| US06-T03 | Saisir une date impossible, par exemple `2026-02-30`. | Message d'erreur et nouvelle possibilité de saisie ou d'annulation. | À vérifier |
+| US06-T04 | Saisir un identifiant inexistant. | Message d'erreur explicite, sans modification des tâches. | À vérifier |
+
+## US07 — Modifier une échéance
+
+**Précondition :** disposer d'une tâche ayant déjà une échéance.
+
+| Référence | Scénario de vérification manuelle | Résultat attendu | Résultat |
+|---|---|---|---|
+| US07-T01 | Choisir l'option de gestion des échéances, saisir l'identifiant puis une autre date valide. | Message de confirmation ; la nouvelle date remplace l'ancienne. | À vérifier |
+| US07-T02 | À l'invite de l'identifiant ou de la date, saisir `/annuler`. | Retour au menu principal sans modification. | À vérifier |
+
+**Remarque sur la vérification :** le menu actuel permet de confirmer l'appel à la méthode de modification. Pour vérifier la date réellement mémorisée, utiliser l'affichage des tâches une fois US02 intégré, ou une vérification ciblée de `TaskManager`.
+
+
