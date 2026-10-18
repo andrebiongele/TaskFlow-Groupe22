@@ -1,38 +1,143 @@
-
 package taskflow;
 
 import java.io.IOException;
+import java.io.Reader;
+import java.io.Writer;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.AtomicMoveNotSupportedException;
+import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
+import java.time.LocalDate;
+import java.time.format.DateTimeParseException;
+import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
+import java.util.Properties;
+import java.util.Set;
 
 public class FileManager {
 
     private final Path chemin;
 
-    // Constructeur
     public FileManager(Path chemin) {
-        this.chemin = Objects.requireNonNull(
-            chemin,
-            "Le chemin du fichier est obligatoire."
-        );
+        this.chemin = Objects.requireNonNull(chemin, "Chemin obligatoire");
     }
 
-    // US14 - Sauvegarder les tâches
-    public void sauvegarder(List<Task> taches)
-            throws IOException {
+    // US14 : enregistrer les tâches dans un fichier .properties (UTF-8).
+    public void sauvegarder(List<Task> taches) throws IOException {
+        Objects.requireNonNull(taches, "Liste de tâches obligatoire");
 
-        throw new UnsupportedOperationException(
-            "Sauvegarde non implémentée"
-        );
+        Properties props = new Properties();
+        props.setProperty("task.count", Integer.toString(taches.size()));
+
+        for (int i = 0; i < taches.size(); i++) {
+            Task t = Objects.requireNonNull(taches.get(i), "Tâche nulle");
+            String prefixe = "task." + (i + 1) + ".";
+
+            props.setProperty(prefixe + "id", Integer.toString(t.getId()));
+            props.setProperty(prefixe + "titre", t.getTitre());
+            props.setProperty(prefixe + "priorite", t.getPriorite().name());
+            props.setProperty(prefixe + "echeance",
+                    t.getEcheance() == null ? "" : t.getEcheance().toString());
+            props.setProperty(prefixe + "statut", t.getStatus().name());
+        }
+
+        // Fichier temporaire dans le même dossier pour ne pas tronquer
+        // la sauvegarde précédente si l'écriture échoue.
+        Path dossier = chemin.toAbsolutePath().getParent();
+        Files.createDirectories(dossier);
+        Path temporaire = Files.createTempFile(dossier, "taskflow-", ".tmp");
+
+        try {
+            try (Writer writer = Files.newBufferedWriter(
+                    temporaire, StandardCharsets.UTF_8)) {
+                props.store(writer, "Donnees TaskFlow");
+            }
+
+            try {
+                Files.move(temporaire, chemin,
+                        StandardCopyOption.ATOMIC_MOVE,
+                        StandardCopyOption.REPLACE_EXISTING);
+            } catch (AtomicMoveNotSupportedException e) {
+                Files.move(temporaire, chemin,
+                        StandardCopyOption.REPLACE_EXISTING);
+            }
+        } finally {
+            Files.deleteIfExists(temporaire);
+        }
     }
 
-    // US13 - Recharger les tâches
-    public List<Task> charger()
-            throws IOException {
+    // US12 : fichier absent -> liste vide.
+    // US03 : fichier illisible ou corrompu -> IOException, sans le modifier.
+    public List<Task> charger() throws IOException {
+        if (Files.notExists(chemin)) {
+            return new ArrayList<>();
+        }
 
-        throw new UnsupportedOperationException(
-            "Chargement non implémenté"
-        );
+        Properties props = new Properties();
+        try (Reader reader = Files.newBufferedReader(
+                chemin, StandardCharsets.UTF_8)) {
+            props.load(reader);
+        } catch (IllegalArgumentException e) {
+            throw new IOException("Fichier de données corrompu.", e);
+        }
+
+        List<Task> taches = new ArrayList<>();
+        Set<Integer> identifiants = new HashSet<>();
+
+        try {
+            String nombre = champObligatoire(props, "task.count");
+            int count = Integer.parseInt(nombre.trim());
+
+            if (count < 0) {
+                throw new IllegalArgumentException("task.count négatif");
+            }
+
+            // Chaque tâche contient exactement cinq propriétés.
+            if (props.size() != 1L + 5L * count) {
+                throw new IllegalArgumentException(
+                        "Nombre de propriétés incohérent avec task.count");
+            }
+
+            for (int i = 1; i <= count; i++) {
+                String prefixe = "task." + i + ".";
+                int id = Integer.parseInt(
+                        champObligatoire(props, prefixe + "id").trim());
+                String titre = champObligatoire(props, prefixe + "titre");
+                Priorite priorite = Priorite.valueOf(
+                        champObligatoire(props, prefixe + "priorite").trim());
+                String dateTexte = champObligatoire(props, prefixe + "echeance");
+                Status status = Status.valueOf(
+                        champObligatoire(props, prefixe + "statut").trim());
+
+                if (id <= 0 || !identifiants.add(id)) {
+                    throw new IllegalArgumentException(
+                            "Identifiant invalide ou dupliqué : " + id);
+                }
+                if (titre.isBlank()) {
+                    throw new IllegalArgumentException("Titre vide : tâche " + id);
+                }
+
+                LocalDate echeance = dateTexte.isBlank()
+                        ? null
+                        : LocalDate.parse(dateTexte.trim());
+
+                taches.add(new Task(id, titre, priorite, echeance, status));
+            }
+        } catch (IllegalArgumentException | DateTimeParseException e) {
+            throw new IOException("Fichier de données invalide : " + e.getMessage(), e);
+        }
+
+        return taches;
+    }
+
+    private static String champObligatoire(Properties props, String cle) {
+        String valeur = props.getProperty(cle);
+        if (valeur == null) {
+            throw new IllegalArgumentException("Clé manquante : " + cle);
+        }
+        return valeur;
     }
 }
