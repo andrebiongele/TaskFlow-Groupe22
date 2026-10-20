@@ -3,96 +3,129 @@ package taskflow;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
 
 public class TaskManager {
 
-    // Liste des taches en mémoire
+    // Liste des tâches en mémoire
     private final List<Task> taches = new ArrayList<>();
 
     // Prochain identifiant à attribuer
     private int prochainId = 1;
 
-    // US01 - Ajouter une tache
+    // ==========================================
+    // MÉTHODE UTILITAIRE
+    // ==========================================
+
+    private Task trouverTache(int id) {
+
+        for (Task t : taches) {
+            if (t.getId() == id) {
+                return t;
+            }
+        }
+
+        throw new IllegalArgumentException(
+            "Aucune tâche avec l'identifiant " + id
+        );
+    }
+
+    // ==========================================
+    // US01 - AJOUTER UNE TÂCHE (A)
+    // ==========================================
+
     public Task ajouterTache(
             String titre,
             Priorite priorite,
             LocalDate echeance) {
 
-        // 1. Creer la nouvelle tâche
-
         Task nouvelleTache = new Task(
-                prochainId,
-                titre,
-                priorite,
-                echeance
+            prochainId,
+            titre,
+            priorite,
+            echeance
         );
 
-        // 2. Ajouter la tâche à la liste
         taches.add(nouvelleTache);
 
-        // 3. Préparer le prochain identifiant
         prochainId++;
 
-        // 4. Retourner la tâche créée
         return nouvelleTache;
-
     }
 
-    // US02 - Afficher les tâches
+    // ==========================================
+    // US02 - AFFICHER LES TÂCHES (B)
+    // ==========================================
+
     public List<Task> obtenirToutesLesTaches() {
-        return taches;
+
+        // Empêche la modification directe de la liste
+        return List.copyOf(taches);
     }
 
-    // US04 - Terminer une tâche
-    public void terminerTache(int id) throws IllegalArgumentException, IllegalStateException {
-        Optional<Task> optTask = taches.stream()
-                .filter(t -> t.getId() == id)
-                .findFirst();
+    // ==========================================
+    // US04 - TERMINER UNE TÂCHE (B)
+    // ==========================================
 
-        if (optTask.isEmpty()) {
-            throw new IllegalArgumentException("Erreur : Aucun identifiant correspondant à " + id + " n'a été trouvé.");
-        }
+    public void terminerTache(int id) {
 
-        Task task = optTask.get();
-        if (task.getStatus() == Status.TERMINEE) {
-            throw new IllegalStateException("Erreur : La tâche #" + id + " est déjà marquée comme terminée.");
-        }
+        Task t = trouverTache(id);
 
-        task.terminer();
+        // La classe Task gère le changement de statut
+        // et le cas où la tâche est déjà terminée.
+        t.terminer();
     }
 
-    // US05 - Modifier la priorité
+    // ==========================================
+    // US05 - MODIFIER LA PRIORITÉ (B)
+    // ==========================================
+
     public void modifierPriorite(int id, Priorite priorite) {
-        throw new UnsupportedOperationException(
-                "Modifier la priorité: non implémenté");
+
+        if (priorite == null) {
+            throw new IllegalArgumentException(
+                "Erreur : la priorité ne peut pas être nulle."
+            );
+        }
+
+        Task t = trouverTache(id);
+
+        t.setPriorite(priorite);
     }
 
-    // US06 et US07 - Définir ou modifier l'échéance
+    // ==========================================
+    // US06 ET US07 - DÉFINIR OU MODIFIER
+    // UNE ÉCHÉANCE (D)
+    // ==========================================
+
     public void definirEcheance(int id, LocalDate echeance) {
+
         if (echeance == null) {
             throw new IllegalArgumentException(
-                    "Erreur : une échéance est obligatoire.");
+                "Erreur : une échéance est obligatoire."
+            );
         }
 
-        for (Task t : taches) {
-            if (t.getId() == id) {
-                t.setEcheance(echeance);
-                return;
-            }
-        }
+        Task t = trouverTache(id);
 
-        throw new IllegalArgumentException(
-                "Erreur : aucune tâche trouvée avec l'identifiant " + id);
+        t.setEcheance(echeance);
     }
 
-    // US08 - Retirer une échéance
+    // ==========================================
+    // US08 - RETIRER UNE ÉCHÉANCE (D)
+    // ==========================================
+
     public void retirerEcheance(int id) {
-        throw new UnsupportedOperationException(
-                "Retirer l'échéance : non implémenté");
+
+        Task t = trouverTache(id);
+
+        // null représente l'absence d'échéance
+        t.setEcheance(null);
     }
 
-    // US13 - Charger les tâches en mémoire
+    // ==========================================
+    // US13 - CHARGER LES TÂCHES EN MÉMOIRE (A)
+    // ==========================================
+
     public void chargerTaches(List<Task> tachesChargees) {
 
         if (tachesChargees == null) {
@@ -101,13 +134,17 @@ public class TaskManager {
             );
         }
 
+        // Calculer le prochain ID disponible
         int nouvelId = tachesChargees.stream()
-                .mapToInt(Task::getId)
-                .max()
-                .orElse(0) + 1;
+            .mapToInt(Task::getId)
+            .max()
+            .orElse(0) + 1;
 
+        // Restaurer les tâches
         this.taches.clear();
         this.taches.addAll(tachesChargees);
+
+        // Mettre à jour le prochain identifiant
         this.prochainId = nouvelId;
     }
 }
