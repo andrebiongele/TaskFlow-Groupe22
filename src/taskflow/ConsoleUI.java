@@ -33,13 +33,7 @@ public class ConsoleUI {
             switch (choix) {
                 case 1 -> demanderInformationsTache();
                 case 2 -> demanderEcheance();
-<<<<<<< HEAD
-
-                case 3 -> demanderRetraitEcheance();
-
-=======
                 case 3 -> sauvegarderTaches();
->>>>>>> origin/main
                 case 0 -> {
                     afficherMessage("Au revoir !");
                     return;
@@ -53,13 +47,9 @@ public class ConsoleUI {
         System.out.println("\n========== TASKFLOW ==========");
         System.out.println("1. Ajouter une tâche");
         System.out.println("2. Ajouter ou modifier une échéance");
-<<<<<<< HEAD
-        System.out.println("3. Retirer une échéance");
-=======
         if (fileManager != null) {
             System.out.println("3. Sauvegarder les tâches");
         }
->>>>>>> origin/main
         System.out.println("0. Quitter");
         System.out.println("==============================");
     }
@@ -175,44 +165,12 @@ public class ConsoleUI {
         }
     }
 
-<<<<<<< HEAD
-    // 4. Retirer une échéance
-private void demanderRetraitEcheance() {
-
-    System.out.println("\n===== RETIRER UNE ÉCHÉANCE =====");
-    System.out.print("Identifiant de la tâche (/annuler pour revenir) : ");
-
-    String saisie = scanner.nextLine().trim();
-
-    if (saisie.equalsIgnoreCase("/annuler")) {
-        return;
-    }
-
-    try {
-        int id = Integer.parseInt(saisie);
-
-        taskManager.retirerEcheance(id);
-
-        System.out.println(
-            "Échéance retirée avec succès pour la tâche #" + id
-        );
-
-    } catch (NumberFormatException e) {
-        System.out.println("Erreur : l'identifiant doit être un entier.");
-
-    } catch (IllegalArgumentException e) {
-        System.out.println("Erreur : " + e.getMessage());
-    }
-}
-
-=======
     // US09 : succès uniquement lorsque l'écriture a réellement réussi.
     public void sauvegarderTaches() {
         if (fileManager == null) {
             afficherMessage("Erreur : gestionnaire de fichiers non configuré.");
             return;
         }
->>>>>>> origin/main
 
         try {
             fileManager.sauvegarder(taskManager.obtenirToutesLesTaches());
