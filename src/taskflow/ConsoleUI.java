@@ -3,6 +3,7 @@ package taskflow;
 import java.io.IOException;
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
+import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
 import java.util.Scanner;
@@ -13,12 +14,12 @@ public class ConsoleUI {
     private final TaskManager taskManager;
     private final FileManager fileManager;
 
-    // Conserve la compatibilité avec Main.java actuel.
+    // Constructeur historique, conservé pour la compatibilité.
     public ConsoleUI(TaskManager taskManager) {
         this(taskManager, null);
     }
 
-    // US09 : injection du gestionnaire de sauvegarde.
+    // US09 : gestionnaire utilisé pour la sauvegarde explicite.
     public ConsoleUI(TaskManager taskManager, FileManager fileManager) {
         this.taskManager = Objects.requireNonNull(taskManager);
         this.fileManager = fileManager;
@@ -31,10 +32,14 @@ public class ConsoleUI {
             int choix = demanderChoix();
 
             switch (choix) {
-                case 1 -> demanderInformationsTache();
-                case 2 -> demanderEcheance();
-                case 3 -> sauvegarderTaches();
-                case 0 -> {
+                case 1 -> demanderInformationsTache();  // US01
+                case 2 -> demanderEcheance();           // US06, US07
+                case 3 -> sauvegarderTaches();           // US09, US14
+                case 4 -> afficherTaches();              // US02
+                case 5 -> demanderTerminaisonTache();    // US04
+                case 6 -> demanderModificationPriorite();// US05
+                case 7 -> demanderRetraitEcheance();     // US08
+                case 0 -> {                             // US10
                     afficherMessage("Au revoir !");
                     return;
                 }
@@ -50,6 +55,10 @@ public class ConsoleUI {
         if (fileManager != null) {
             System.out.println("3. Sauvegarder les tâches");
         }
+        System.out.println("4. Afficher les tâches");
+        System.out.println("5. Terminer une tâche");
+        System.out.println("6. Modifier la priorité");
+        System.out.println("7. Retirer une échéance");
         System.out.println("0. Quitter");
         System.out.println("==============================");
     }
@@ -64,7 +73,7 @@ public class ConsoleUI {
         }
     }
 
-    // US01 : conserve l'ajout et les validations existantes.
+    // US01 : ajouter une tâche (comportement existant conservé).
     private void demanderInformationsTache() {
         while (true) {
             System.out.println("\n====== AJOUTER UNE TÂCHE ======");
@@ -89,10 +98,9 @@ public class ConsoleUI {
             Priorite priorite;
             try {
                 priorite = saisiePriorite.isEmpty()
-                        ? Priorite.NORMALE
-                        : Priorite.valueOf(saisiePriorite
-                                .toUpperCase(Locale.ROOT)
-                                .replace('É', 'E'));
+                    ? Priorite.NORMALE
+                    : Priorite.valueOf(saisiePriorite
+                        .toUpperCase(Locale.ROOT).replace('É', 'E'));
             } catch (IllegalArgumentException e) {
                 afficherMessage("Erreur : priorité invalide.");
                 continue;
@@ -117,7 +125,7 @@ public class ConsoleUI {
             try {
                 Task tache = taskManager.ajouterTache(titre, priorite, echeance);
                 afficherMessage("Tâche créée avec succès ! Identifiant : "
-                        + tache.getId());
+                    + tache.getId());
                 return;
             } catch (IllegalArgumentException e) {
                 afficherMessage("Erreur : " + e.getMessage());
@@ -125,7 +133,7 @@ public class ConsoleUI {
         }
     }
 
-    // US06 et US07 : gestion des échéances déjà intégrée par A.
+    // US06 et US07 : ajouter ou modifier une échéance.
     private void demanderEcheance() {
         while (true) {
             System.out.println("\n===== GESTION DES ÉCHÉANCES =====");
@@ -154,8 +162,7 @@ public class ConsoleUI {
             try {
                 LocalDate echeance = LocalDate.parse(saisieDate);
                 taskManager.definirEcheance(id, echeance);
-                afficherMessage("Échéance enregistrée avec succès pour la tâche #"
-                        + id);
+                afficherMessage("Échéance enregistrée avec succès pour la tâche #" + id);
                 return;
             } catch (DateTimeParseException e) {
                 afficherMessage("Erreur : date invalide. Format attendu : AAAA-MM-JJ.");
@@ -165,7 +172,7 @@ public class ConsoleUI {
         }
     }
 
-    // US09 : succès uniquement lorsque l'écriture a réellement réussi.
+    // US09 et US14 : sauvegarde explicite et signalement des échecs.
     public void sauvegarderTaches() {
         if (fileManager == null) {
             afficherMessage("Erreur : gestionnaire de fichiers non configuré.");
@@ -177,14 +184,112 @@ public class ConsoleUI {
             afficherMessage("Sauvegarde effectuée avec succès.");
         } catch (IOException e) {
             afficherMessage("Erreur : impossible de sauvegarder les tâches. "
-                    + e.getMessage());
+                + e.getMessage());
         }
     }
 
-    // Placeholder US02 : à remplacer lors de l'intégration de B.
+    // US02 : consulter les tâches.
     private void afficherTaches() {
-        throw new UnsupportedOperationException(
-                "Affichage des tâches : non implémenté");
+        List<Task> taches = taskManager.obtenirToutesLesTaches();
+
+        if (taches.isEmpty()) {
+            afficherMessage("Aucune tâche enregistrée.");
+            return;
+        }
+
+        System.out.println("\n===== LISTE DES TÂCHES =====");
+        for (Task t : taches) {
+            System.out.println("------------------------------");
+            System.out.println("ID : " + t.getId());
+            System.out.println("Titre : " + t.getTitre());
+            System.out.println("Priorité : " + t.getPriorite());
+            System.out.println("Statut : " + t.getStatus());
+            System.out.println("Échéance : " +
+                (t.getEcheance() == null ? "Aucune" : t.getEcheance()));
+        }
+    }
+
+    // US04 : terminer une tâche.
+    private void demanderTerminaisonTache() {
+        while (true) {
+            System.out.println("\n===== TERMINER UNE TÂCHE =====");
+            System.out.print("Identifiant (/annuler pour revenir) : ");
+            String saisie = scanner.nextLine().trim();
+            if (saisie.equalsIgnoreCase("/annuler")) {
+                return;
+            }
+
+            try {
+                int id = Integer.parseInt(saisie);
+                taskManager.terminerTache(id);
+                afficherMessage("Tâche #" + id + " terminée avec succès.");
+                return;
+            } catch (NumberFormatException e) {
+                afficherMessage("Erreur : l'identifiant doit être un entier.");
+            } catch (IllegalArgumentException | IllegalStateException e) {
+                afficherMessage("Erreur : " + e.getMessage());
+            }
+        }
+    }
+
+    // US05 : modifier la priorité d'une tâche.
+    private void demanderModificationPriorite() {
+        while (true) {
+            System.out.println("\n===== MODIFIER LA PRIORITÉ =====");
+            System.out.print("Identifiant (/annuler pour revenir) : ");
+            String saisieId = scanner.nextLine().trim();
+            if (saisieId.equalsIgnoreCase("/annuler")) {
+                return;
+            }
+
+            int id;
+            try {
+                id = Integer.parseInt(saisieId);
+            } catch (NumberFormatException e) {
+                afficherMessage("Erreur : l'identifiant doit être un entier.");
+                continue;
+            }
+
+            System.out.print("Nouvelle priorité (BASSE/NORMALE/ELEVEE) : ");
+            String saisiePriorite = scanner.nextLine().trim();
+            if (saisiePriorite.equalsIgnoreCase("/annuler")) {
+                return;
+            }
+
+            try {
+                Priorite priorite = Priorite.valueOf(saisiePriorite
+                    .toUpperCase(Locale.ROOT).replace('É', 'E'));
+                taskManager.modifierPriorite(id, priorite);
+                afficherMessage("Priorité de la tâche #" + id + " modifiée avec succès.");
+                return;
+            } catch (IllegalArgumentException e) {
+                afficherMessage("Erreur : identifiant ou priorité invalide. "
+                    + e.getMessage());
+            }
+        }
+    }
+
+    // US08 : retirer l'échéance d'une tâche.
+    private void demanderRetraitEcheance() {
+        while (true) {
+            System.out.println("\n===== RETIRER UNE ÉCHÉANCE =====");
+            System.out.print("Identifiant (/annuler pour revenir) : ");
+            String saisie = scanner.nextLine().trim();
+            if (saisie.equalsIgnoreCase("/annuler")) {
+                return;
+            }
+
+            try {
+                int id = Integer.parseInt(saisie);
+                taskManager.retirerEcheance(id);
+                afficherMessage("Échéance retirée pour la tâche #" + id + ".");
+                return;
+            } catch (NumberFormatException e) {
+                afficherMessage("Erreur : l'identifiant doit être un entier.");
+            } catch (IllegalArgumentException e) {
+                afficherMessage("Erreur : " + e.getMessage());
+            }
+        }
     }
 
     private void afficherMessage(String message) {
