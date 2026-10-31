@@ -21,8 +21,7 @@ Chaque membre contribue aussi aux tests manuels, discussions, revues de code et 
 ## 3. Backlog du produit
 
 Backlog principal : [GitHub Issues](https://github.com/andrebiongele/TaskFlow-Groupe22/issues).  
-Tableau GitHub Projects : **[Coller ici l'URL exacte]**.  
-Les **priorités, estimations et états définitifs** doivent être reportés depuis les Issues/Projects, qui font foi.
+Tableau GitHub Projects : **[Projet TaskFlow](https://github.com/users/andrebiongele/projects/1)**.
 
 | Récit | Fonctionnalité | Responsable | Critères d'acceptation synthétiques |
 |---|---|---|---|
@@ -96,8 +95,6 @@ Un récit passe à **Terminé** seulement si :
 6. Vérifier compilation et tests d'intégration avant fusion dans `main`.
 7. Fusionner, fermer l'Issue si terminée et mettre à jour GitHub Projects.
 
-**Exemples de traces déjà discutées :** [PR #21](https://github.com/andrebiongele/TaskFlow-Groupe22/pull/21) (travail de B), [PR #22](https://github.com/andrebiongele/TaskFlow-Groupe22/pull/22) (travail de D), [PR #20](https://github.com/andrebiongele/TaskFlow-Groupe22/pull/20) (ancienne contribution de C). **Vérifier leur statut et renseigner les PR finales**, notamment celles de A et les nouvelles PR de C/D; une ancienne PR ne prouve pas qu'un récit est terminé.
-
 ## 7. Décisions techniques et ajustements documentés
 
 - Application **console Java 21**, sans interface graphique ou base de données.
@@ -107,11 +104,3 @@ Un récit passe à **Terminé** seulement si :
 - Protection de la liste interne par `List.copyOf(...)` lors de la consultation.
 - Contrats communs documentés dans [`architecture.md`](architecture.md).
 - Les conflits Git sont résolus sans supprimer les fonctionnalités fusionnées par d'autres membres, avec compilation et tests après résolution.
-
-## 8. Éléments à finaliser avant remise
-
-- Remplacer les noms génériques A/B/C/D par les vrais membres de l'équipe.
-- Ajouter le lien du tableau GitHub Projects et corriger les états/estimations selon la réalité.
-- Indiquer pour chaque itération le résultat livré, les tests, la revue et la rétrospective réellement tenues.
-- Ajouter les liens des PR et revues de code **de chaque membre**; vérifier au moins deux récits principalement développés, une PR de code et une revue effectuée par membre.
-- Vérifier l'accès du professeur et du correcteur au dépôt et au tableau.
