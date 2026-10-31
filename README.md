@@ -1,4 +1,4 @@
-# TaskFlow — Groupe 22
+# TaskFlow Groupe 22
 
 Par:**ANDRE MATAKA BIONGELE**,
 	 **ESSONINAM YVETTE ALOEYI**,
@@ -8,9 +8,9 @@ Par:**ANDRE MATAKA BIONGELE**,
 
 Pour: Prof. **ELOUASBI SAMIR**
 
-**INF1763 — Techniques et outils professionnels de développement logiciel**  
+**INF1763 : Techniques et outils professionnels de développement logiciel**  
 **Mini-projet 1 : organisation agile et développement collaboratif**  
-**Automne 2026 — Université du Québec en Outaouais **
+**Automne 2026, Université du Québec en Outaouais **
 
 
 ## 1. Présentation
@@ -23,11 +23,11 @@ L'application permet de créer et modifier des tâches en mémoire, de les **sau
 
 | Membre | Nom | Responsabilités principales |
 |---|---|---|
-| A | [ANDRE MATAKA BIONGELE] | Coordination, US01, US10, US11, US13, intégration console |
-| B | [MAMADOU BHOYE BARRY] | US02, US04, US05 |
-| C | [DABIE MAGBI ARMEL LAURENS] | US03, US09, US12, US14 |
-| D | [ESSONINAM YVETTE ALOEYI] | US06, US07, US08 |
-| E | [MARC-ANDRE CHAUMONT] |intégration console|
+| A | ANDRE MATAKA BIONGELE | Coordination, US01, US10, US11, US13, intégration console |
+| B | MAMADOU BHOYE BARRY | US02, US04, US05 |
+| C | DABIE MAGBI ARMEL LAURENS | US03, US09, US12, US14 |
+| D | ESSONINAM YVETTE ALOEYI | US06, US07, US08 |
+| E | MARC-ANDRE CHAUMONT |intégration console|
 
 Dépôt : <https://github.com/andrebiongele/TaskFlow-Groupe22>  
 Suivi des récits et des PR : [Issues](https://github.com/andrebiongele/TaskFlow-Groupe22/issues) · [Pull requests](https://github.com/andrebiongele/TaskFlow-Groupe22/pulls)  
