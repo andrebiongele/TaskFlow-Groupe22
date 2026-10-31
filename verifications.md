@@ -56,4 +56,36 @@ l'exécution de chaque scénario.
 
 **Remarque sur la vérification :** le menu actuel permet de confirmer l'appel à la méthode de modification. Pour vérifier la date réellement mémorisée, utiliser l'affichage des tâches une fois US02 intégré, ou une vérification ciblée de `TaskManager`.
 
+## US11 — Ajouter après rechargement
 
+Responsable : ANDRE  
+Type : Vérifications manuelles  
+Version : Itération 2
+
+| Test | Données utilisées | Résultat attendu | Résultat observé | Conclusion |
+|---|---|---|---|---|
+| T11-1 | Création de 2 tâches, sauvegarde, fermeture, redémarrage, création d’une nouvelle tâche | La nouvelle tâche reçoit un identifiant unique, supérieur au plus grand identifiant déjà chargé | Après rechargement des tâches, la nouvelle tâche a reçu un identifiant unique correct | Réussi |
+| T11-2 | Fichier contenant plusieurs tâches avec identifiants existants | Aucun identifiant déjà utilisé n’est réattribué | `prochainId` a été recalculé correctement après chargement | Réussi |
+
+## US13 — Recharger les tâches
+
+Responsable : ANDRE  
+Type : Vérifications manuelles  
+Version : Itération 2
+
+| Test | Données utilisées | Résultat attendu | Résultat observé | Conclusion |
+|---|---|---|---|---|
+| T13-1 | Sauvegarde de 2 tâches, fermeture, redémarrage de l’application | Les tâches sauvegardées sont rechargées automatiquement au démarrage | L’application a affiché que 2 tâche(s) ont été chargée(s) avec succès | Réussi |
+| T13-2 | Fichier de données présent et valide | Le menu s’affiche après chargement sans erreur | Le menu s’est affiché normalement après le chargement | Réussi |
+| T13-3 | Fichier absent | L’application démarre avec une liste vide, sans plantage | Le démarrage fonctionne sans erreur avec une liste vide | Réussi |
+| T13-4 | Fichier corrompu | Un message d’erreur est affiché et le démarrage est interrompu | Le comportement attendu a été observé | Réussi |
+
+## Observations
+
+Le rechargement automatique des tâches fonctionne correctement au démarrage de l’application.
+
+Le calcul du prochain identifiant après chargement fonctionne correctement, ce qui permet d’ajouter de nouvelles tâches sans conflit d’identifiant.
+
+## Anomalies connues
+
+Aucune anomalie observée lors des tests de US11 et US13.
