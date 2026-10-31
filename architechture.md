@@ -131,11 +131,3 @@ Les opérations peuvent signaler une `IOException` en cas d'échec.
 4. Toutes les informations des tâches sont restaurées.
 5. Les identifiants sont conservés après le rechargement.
 6. Le prochain identifiant généré doit être distinct des identifiants déjà présents.
-
-### Collaboration
-
-C est responsable principal de la sauvegarde (US14).
-
-A est responsable principal du rechargement (US13).
-
-Les deux membres utilisent le même format de fichier et coordonnent leurs modifications de FileManager afin d'éviter les incompatibilités.
