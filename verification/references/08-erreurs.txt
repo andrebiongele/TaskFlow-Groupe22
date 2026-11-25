@@ -1,0 +1,79 @@
+0 tâche(s) chargée(s) avec succès.
+
+========== TASKFLOW ==========
+1. Ajouter une tâche
+2. Ajouter ou modifier une échéance
+3. Sauvegarder les tâches
+4. Afficher les tâches
+5. Terminer une tâche
+6. Modifier la priorité
+7. Retirer une échéance
+0. Quitter
+==============================
+Votre choix : Erreur : option invalide.
+
+========== TASKFLOW ==========
+1. Ajouter une tâche
+2. Ajouter ou modifier une échéance
+3. Sauvegarder les tâches
+4. Afficher les tâches
+5. Terminer une tâche
+6. Modifier la priorité
+7. Retirer une échéance
+0. Quitter
+==============================
+Votre choix : 
+====== AJOUTER UNE TÂCHE ======
+Tapez /annuler pour annuler l'ajout.
+Titre : Erreur : le titre est obligatoire.
+
+====== AJOUTER UNE TÂCHE ======
+Tapez /annuler pour annuler l'ajout.
+Titre : Priorité (BASSE/NORMALE/ELEVEE) [NORMALE] : Erreur : priorité invalide.
+
+====== AJOUTER UNE TÂCHE ======
+Tapez /annuler pour annuler l'ajout.
+Titre : Priorité (BASSE/NORMALE/ELEVEE) [NORMALE] : Échéance (AAAA-MM-JJ, facultative) : Erreur : date invalide.
+
+====== AJOUTER UNE TÂCHE ======
+Tapez /annuler pour annuler l'ajout.
+Titre : 
+========== TASKFLOW ==========
+1. Ajouter une tâche
+2. Ajouter ou modifier une échéance
+3. Sauvegarder les tâches
+4. Afficher les tâches
+5. Terminer une tâche
+6. Modifier la priorité
+7. Retirer une échéance
+0. Quitter
+==============================
+Votre choix : 
+===== TERMINER UNE TÂCHE =====
+Identifiant (/annuler pour revenir) : Erreur : Aucune tâche avec l'identifiant 999
+
+===== TERMINER UNE TÂCHE =====
+Identifiant (/annuler pour revenir) : 
+========== TASKFLOW ==========
+1. Ajouter une tâche
+2. Ajouter ou modifier une échéance
+3. Sauvegarder les tâches
+4. Afficher les tâches
+5. Terminer une tâche
+6. Modifier la priorité
+7. Retirer une échéance
+0. Quitter
+==============================
+Votre choix : Aucune tâche enregistrée.
+
+========== TASKFLOW ==========
+1. Ajouter une tâche
+2. Ajouter ou modifier une échéance
+3. Sauvegarder les tâches
+4. Afficher les tâches
+5. Terminer une tâche
+6. Modifier la priorité
+7. Retirer une échéance
+0. Quitter
+==============================
+Votre choix : Au revoir !

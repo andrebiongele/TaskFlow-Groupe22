@@ -104,3 +104,13 @@ Un récit passe à **Terminé** seulement si :
 - Protection de la liste interne par `List.copyOf(...)` lors de la consultation.
 - Contrats communs documentés dans [`architecture.md`](architecture.md).
 - Les conflits Git sont résolus sans supprimer les fonctionnalités fusionnées par d'autres membres, avec compilation et tests après résolution.
+
+# Mini-projet 2 — Préparation du filet de sécurité
+
+- Objectif : disposer de références reproductibles avant les refactorings.
+- Travail réalisé : tag v1.0.0, branche test/filet-securite, huit scénarios, sorties de référence, fichier de données fictives produit par v1.0.0 et script Bash de rejeu isolé.
+- Résultat observé le 25 novembre 2026 : 8 scénarios réussis, 0 échec.
+- Responsable de la préparation : A ; les autres membres pourront rejouer les scénarios sur leurs branches.
+- Issue et PR : ajouter les liens réels après création/fusion ; ne pas inventer de numéros.
+- Décision d'équipe proposée : rejouer les huit scénarios après chaque petit pas et avant chaque PR de refactoring ; séparer les corrections fonctionnelles des refactorings.
+- Suite : diagnostic collectif (six odeurs, quatre types minimum), répartition des refactorings, migration Maven et nouvelles fonctionnalités.

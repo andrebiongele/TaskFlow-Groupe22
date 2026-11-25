@@ -1,0 +1,25 @@
+0 tâche(s) chargée(s) avec succès.
+
+========== TASKFLOW ==========
+1. Ajouter une tâche
+2. Ajouter ou modifier une échéance
+3. Sauvegarder les tâches
+4. Afficher les tâches
+5. Terminer une tâche
+6. Modifier la priorité
+7. Retirer une échéance
+0. Quitter
+==============================
+Votre choix : Aucune tâche enregistrée.
+
+========== TASKFLOW ==========
+1. Ajouter une tâche
+2. Ajouter ou modifier une échéance
+3. Sauvegarder les tâches
+4. Afficher les tâches
+5. Terminer une tâche
+6. Modifier la priorité
+7. Retirer une échéance
+0. Quitter
+==============================
+Votre choix : Au revoir !

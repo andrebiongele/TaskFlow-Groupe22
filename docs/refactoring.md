@@ -1,0 +1,42 @@
+Refactoring — Mini-projet 2
+
+1. Filet de sécurité avant refactoring
+
+Objectif et version de référence
+
+Avant toute modification du code, nous avons construit un filet de sécurité pour vérifier que les refactorings n'altèrent pas le comportement observable de TaskFlow. Le tag annoté v1.0.0, poussé sur GitHub, pointe vers le commit 2afcd22 utilisé comme référence du mini-projet 1. Les scénarios ont été préparés sur la branche test/filet-securite. La correspondance de ce commit avec la remise Moodle doit être conservée/vérifiée par l'équipe.
+
+Organisation des fichiers
+
+verification/
+├── scenarios/    # Saisies utilisateur : 8 fichiers .txt
+├── references/   # Sorties console produites par v1.0.0
+├── donnees/      # tasks-v1.0.0.properties
+└── rejouer.sh    # Compilation, exécution et comparaison
+
+Les saisies sont redirigées vers l'entrée standard avec <. Les sorties standard et d'erreur sont enregistrées avec > ... 2>&1. Les références ne sont pas régénérées lors d'un refactoring.
+
+Reproductibilité
+
+Le script compile les sources Java en UTF-8 dans un dossier temporaire. Chaque scénario est lancé dans un sous-dossier isolé, de sorte que data/tasks.properties est absent au départ, sauf pour le scénario 07. Ce dernier reçoit une copie du fichier verification/donnees/tasks-v1.0.0.properties, réellement produit par la version initiale lors du scénario 06. Les données de travail habituelles ne sont pas modifiées. Les fichiers temporaires sont supprimés à la fin par trap.
+
+Depuis la racine du dépôt, avec Java 21 et Bash :
+./verification/rejouer.sh
+Le script utilise diff -u pour comparer chaque sortie à sa référence. Une exécution Java non réussie ou une différence entraîne un échec du scénario. Le script renvoie 0 si tous les scénarios réussissent, 1 si au moins un échoue. Une erreur de préparation/compilation peut interrompre le script plus tôt.
+
+Résultat initial
+
+Le 25 novembre 2026, l'exécution locale a produit le bilan suivant :
+Scénarios réussis : 8
+Scénarios échoués : 0
+
+Les huit sorties sont donc reproductibles sur la version de départ. Ce résultat constitue la référence initiale, et non la validation de refactorings encore à effectuer. Voir le tableau détaillé dans le document de vérification.
+
+Règle de travail pour la suite
+
+Après chaque petit pas de refactoring, exécuter ./verification/rejouer.sh et vérifier le bilan avant le commit. Chaque PR de refactoring doit préciser « Aucun changement de comportement », les scénarios rejoués et leurs résultats. Si un changement de comportement est nécessaire, le traiter dans une Issue et une PR fix/… séparées et justifier la mise à jour des références. Après ajout d'une fonctionnalité (export Excel), distinguer les différences intentionnelles des régressions ; conserver la référence historique et documenter les adaptations nécessaires.
+
+Le script actuel compare les sorties console, pas le contenu des fichiers de sauvegarde. Le fichier produit au scénario 06 a été contrôlé manuellement. Une comparaison des propriétés (sans le commentaire horodaté ni dépendance à l'ordre des clés) reste à automatiser. Lors de la migration Maven, adapter la compilation et l'exécution du script sans altérer les attentes fonctionnelles.
+
+2. Diagnostic et refactorings 
+Après fusion du filet de sécurité, relever au moins six mauvaises odeurs, appartenant à au moins quatre types, avec les emplacements au commit v1.0.0, leurs conséquences et les corrections prévues. Réaliser les six refactorings et documenter au moins quatre extraits avant/après avec liens vers les PR. Ne pas présenter ces travaux comme déjà réalisés.
