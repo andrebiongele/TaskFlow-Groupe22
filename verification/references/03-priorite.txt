@@ -1,0 +1,61 @@
+0 tâche(s) chargée(s) avec succès.
+
+========== TASKFLOW ==========
+1. Ajouter une tâche
+2. Ajouter ou modifier une échéance
+3. Sauvegarder les tâches
+4. Afficher les tâches
+5. Terminer une tâche
+6. Modifier la priorité
+7. Retirer une échéance
+0. Quitter
+==============================
+Votre choix : 
+====== AJOUTER UNE TÂCHE ======
+Tapez /annuler pour annuler l'ajout.
+Titre : Priorité (BASSE/NORMALE/ELEVEE) [NORMALE] : Échéance (AAAA-MM-JJ, facultative) : Tâche créée avec succès ! Identifiant : 1
+
+========== TASKFLOW ==========
+1. Ajouter une tâche
+2. Ajouter ou modifier une échéance
+3. Sauvegarder les tâches
+4. Afficher les tâches
+5. Terminer une tâche
+6. Modifier la priorité
+7. Retirer une échéance
+0. Quitter
+==============================
+Votre choix : 
+===== MODIFIER LA PRIORITÉ =====
+Identifiant (/annuler pour revenir) : Nouvelle priorité (BASSE/NORMALE/ELEVEE) : Priorité de la tâche #1 modifiée avec succès.
+
+========== TASKFLOW ==========
+1. Ajouter une tâche
+2. Ajouter ou modifier une échéance
+3. Sauvegarder les tâches
+4. Afficher les tâches
+5. Terminer une tâche
+6. Modifier la priorité
+7. Retirer une échéance
+0. Quitter
+==============================
+Votre choix : 
+===== LISTE DES TÂCHES =====
+------------------------------
+ID : 1
+Titre : Verifier le serveur
+Priorité : ELEVEE
+Statut : A_FAIRE
+Échéance : Aucune
+
+========== TASKFLOW ==========
+1. Ajouter une tâche
+2. Ajouter ou modifier une échéance
+3. Sauvegarder les tâches
+4. Afficher les tâches
+5. Terminer une tâche
+6. Modifier la priorité
+7. Retirer une échéance
+0. Quitter
+==============================
+Votre choix : Au revoir !

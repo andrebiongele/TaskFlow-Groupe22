@@ -1,0 +1,9 @@
+1
+Verifier le serveur
+BASSE
+
+6
+1
+ELEVEE
+4
+0
