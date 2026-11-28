@@ -18,6 +18,25 @@ import java.util.Properties;
 import java.util.Set;
 
 public class FileManager {
+    
+        // Format de persistance (compatible v1.0.0) : ne pas modifier ces valeurs.
+    private static final String CLE_NOMBRE_TACHES = "task.count";
+    private static final String PREFIXE_TACHE = "task.";
+    private static final String SEPARATEUR_CLE = ".";
+
+    private static final String CLE_ID = "id";
+    private static final String CLE_TITRE = "titre";
+    private static final String CLE_PRIORITE = "priorite";
+    private static final String CLE_ECHEANCE = "echeance";
+    private static final String CLE_STATUT = "statut";
+
+    // Propriétés écrites par tâche (id, titre, priorité, échéance, statut)
+    // et propriétés globales (task.count).
+    private static final int PROPRIETES_PAR_TACHE = 5;
+    private static final int PROPRIETES_GLOBALES = 1;
+
+    private static final String COMMENTAIRE_FICHIER = "Donnees TaskFlow";
+    
 
     private final Path chemin;
 
@@ -30,18 +49,20 @@ public class FileManager {
         Objects.requireNonNull(taches, "Liste de tâches obligatoire");
 
         Properties props = new Properties();
-        props.setProperty("task.count", Integer.toString(taches.size()));
-
+        
+        props.setProperty(CLE_NOMBRE_TACHES, Integer.toString(taches.size()));
+       
         for (int i = 0; i < taches.size(); i++) {
+            
             Task t = Objects.requireNonNull(taches.get(i), "Tâche nulle");
-            String prefixe = "task." + (i + 1) + ".";
-
-            props.setProperty(prefixe + "id", Integer.toString(t.getId()));
-            props.setProperty(prefixe + "titre", t.getTitre());
-            props.setProperty(prefixe + "priorite", t.getPriorite().name());
-            props.setProperty(prefixe + "echeance",
-                    t.getEcheance() == null ? "" : t.getEcheance().toString());
-            props.setProperty(prefixe + "statut", t.getStatus().name());
+            String prefixe = PREFIXE_TACHE + (i + 1) + SEPARATEUR_CLE;
+            props.setProperty(prefixe + CLE_ID, Integer.toString(t.getId()));
+            props.setProperty(prefixe + CLE_TITRE, t.getTitre());
+            props.setProperty(prefixe + CLE_PRIORITE, t.getPriorite().name());
+            props.setProperty(prefixe + CLE_ECHEANCE,
+                t.getEcheance() == null ? "" : t.getEcheance().toString());
+            props.setProperty(prefixe + CLE_STATUT, t.getStatus().name());
+            
         }
 
         // Fichier temporaire dans le même dossier pour ne pas tronquer
@@ -53,7 +74,8 @@ public class FileManager {
         try {
             try (Writer writer = Files.newBufferedWriter(
                     temporaire, StandardCharsets.UTF_8)) {
-                props.store(writer, "Donnees TaskFlow");
+                        
+                props.store(writer,  COMMENTAIRE_FICHIER);
             }
 
             try {
@@ -88,30 +110,30 @@ public class FileManager {
         Set<Integer> identifiants = new HashSet<>();
 
         try {
-            String nombre = champObligatoire(props, "task.count");
+            
+            String nombre =champObligatoire(props, CLE_NOMBRE_TACHES);
+           
             int count = Integer.parseInt(nombre.trim());
 
             if (count < 0) {
                 throw new IllegalArgumentException("task.count négatif");
             }
 
-            // Chaque tâche contient exactement cinq propriétés.
-            if (props.size() != 1L + 5L * count) {
+            // Chaque tâche contient exactement PROPRIETES_PAR_TACHE propriétés.
+            if (props.size() !=PROPRIETES_GLOBALES + (long) PROPRIETES_PAR_TACHE  * count) {
                 throw new IllegalArgumentException(
                         "Nombre de propriétés incohérent avec task.count");
             }
 
             for (int i = 1; i <= count; i++) {
-                String prefixe = "task." + i + ".";
-                int id = Integer.parseInt(
-                        champObligatoire(props, prefixe + "id").trim());
-                String titre = champObligatoire(props, prefixe + "titre");
-                Priorite priorite = Priorite.valueOf(
-                        champObligatoire(props, prefixe + "priorite").trim());
-                String dateTexte = champObligatoire(props, prefixe + "echeance");
-                Status status = Status.valueOf(
-                        champObligatoire(props, prefixe + "statut").trim());
-
+                
+                String prefixe = PREFIXE_TACHE + i + SEPARATEUR_CLE;
+                int id = Integer.parseInt(champObligatoire(props, prefixe + CLE_ID).trim());
+                String titre = champObligatoire(props, prefixe + CLE_TITRE);
+                Priorite priorite = Priorite.valueOf(champObligatoire(props, prefixe + CLE_PRIORITE).trim());
+                String dateTexte = champObligatoire(props, prefixe + CLE_ECHEANCE);
+                Status status = Status.valueOf(champObligatoire(props, prefixe + CLE_STATUT).trim());
+                
                 if (id <= 0 || !identifiants.add(id)) {
                     throw new IllegalArgumentException(
                             "Identifiant invalide ou dupliqué : " + id);
