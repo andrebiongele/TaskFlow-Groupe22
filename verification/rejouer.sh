@@ -42,12 +42,13 @@ do
            "$dossier/data/tasks.properties"
     fi
 
-    # 5. Exécuter et comparer avec la référence
+        # 5. Exécuter et comparer avec la référence
     if (
         cd "$dossier"
-        java -cp "$travail/classes" taskflow.Main \
+        java -Dfile.encoding=UTF-8 -Dstdout.encoding=UTF-8 \
+            -cp "$travail/classes" taskflow.Main \
             < "$scenario" > sortie.txt 2>&1
-    ) && diff -u \
+    ) && diff -u --strip-trailing-cr \
         "$projet/verification/references/$nom" \
         "$dossier/sortie.txt"
     then
