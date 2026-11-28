@@ -102,8 +102,103 @@ Le script `./verification/rejouer.sh` a été exécuté après les modifications
 
 Aucun changement de comportement observé dans les huit scénarios de référence. La priorité par défaut, les messages d'erreur et les mécanismes d'annulation sont conservés.
 
-### Traçabilité
+## R1 — Simplification de la méthode de création de tâche
 
-- Issue GitHub : à compléter.
-- Pull Request : à compléter.
-- Résultat du test complémentaire : à compléter après exécution.
+### Diagnostic
+
+- **Responsable :** Membre A
+- **Mauvaise odeur :** Long Method
+- **Classe :** `ConsoleUI.java`
+- **Méthode :** `demanderInformationsTache()`
+- **Emplacement dans v1.0.0 :** lignes 77–134.
+- **Technique appliquée :** Extract Method
+- **Branche :** `refactor/r1-extraire-methodes-ajout`
+
+### Problème identifié
+
+La méthode demanderInformationsTache() regroupait plusieurs opérations : lecture des saisies, validation, conversion de l'échéance, création de la tâche, affichage de la confirmation et gestion des exceptions.
+
+Cette concentration de responsabilités rendait la méthode plus difficile à lire et à maintenir.
+
+### Première transformation — Conversion de l'échéance
+
+Avant :
+
+```java
+LocalDate echeance = null;
+try {
+    if (!saisieDate.isEmpty()) {
+        echeance = LocalDate.parse(saisieDate);
+    }
+} catch (DateTimeParseException e) {
+    afficherMessage("Erreur : date invalide.");
+    continue;
+}
+```
+
+Après :
+
+```java
+private LocalDate convertirEcheanceFacultative(String saisie) {
+    if (saisie.isEmpty()) {
+        return null;
+    }
+
+    return LocalDate.parse(saisie);
+}
+```
+
+La méthode appelante utilise désormais cette méthode tout en conservant la gestion des exceptions.
+
+### Deuxième transformation — Création et confirmation
+
+Avant :
+
+```java
+Task tache = taskManager.ajouterTache(titre, priorite, echeance);
+afficherMessage("Tâche créée avec succès ! Identifiant : "
+    + tache.getId());
+```
+
+Après :
+
+```java
+private void creerTacheEtConfirmer(
+        String titre,
+        Priorite priorite,
+        LocalDate echeance) {
+
+    Task tache = taskManager.ajouterTache(titre, priorite, echeance);
+
+    afficherMessage("Tâche créée avec succès ! Identifiant : "
+        + tache.getId());
+}
+```
+
+La méthode principale délègue désormais la création et la confirmation à cette méthode spécialisée.
+
+### Bénéfices
+
+- Réduction de la complexité de la méthode principale.
+- Amélioration de la lisibilité.
+- Meilleure séparation des opérations.
+- Utilisation de méthodes aux responsabilités explicites.
+- Conservation du flux de contrôle initial.
+
+### Vérifications de non-régression
+
+Le refactoring a été réalisé progressivement, avec une exécution du filet de sécurité après chaque transformation.
+
+| Commit | Transformation | Réussites | Échecs |
+|---|---|---:|---:|
+| f0d4e71 | Extraction de la conversion de l'échéance | 8 | 0 |
+| 1f52959 | Extraction de la création et de la confirmation | 8 | 0 |
+
+Les sorties de référence sont restées inchangées selon les comparaisons effectuées par le script.
+
+### Impact fonctionnel
+
+Aucun changement de comportement observé dans les scénarios de référence.
+
+L'ordre des saisies, les messages, les annulations, les exceptions et les instructions de contrôle sont conservés.
+
