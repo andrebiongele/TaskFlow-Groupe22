@@ -111,11 +111,10 @@ public class ConsoleUI {
                 return;
             }
 
-            LocalDate echeance = null;
+            LocalDate echeance;
+
             try {
-                if (!saisieDate.isEmpty()) {
-                    echeance = LocalDate.parse(saisieDate);
-                }
+                echeance = convertirEcheanceFacultative(saisieDate);
             } catch (DateTimeParseException e) {
                 afficherMessage("Erreur : date invalide.");
                 continue;
@@ -289,6 +288,14 @@ public class ConsoleUI {
                 afficherMessage("Erreur : " + e.getMessage());
             }
         }
+    }
+
+    private LocalDate convertirEcheanceFacultative(String saisie) {
+        if (saisie.isEmpty()) {
+            return null;
+        }
+
+        return LocalDate.parse(saisie);
     }
 
     private Priorite convertirPriorite(String saisie) {
