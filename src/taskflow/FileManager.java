@@ -40,20 +40,19 @@ public class FileManager {
         Objects.requireNonNull(taches, "Liste de tâches obligatoire");
 
         Properties props = new Properties();
-        props.setProperty("task.count", Integer.toString(taches.size()));
+        props.setProperty(CLE_NOMBRE_TACHES, Integer.toString(taches.size()));
 
         for (int i = 0; i < taches.size(); i++) {
             Task t = Objects.requireNonNull(taches.get(i), "Tâche nulle");
-            String prefixe = "task." + (i + 1) + ".";
+            String prefixe = PREFIXE_TACHE + (i + 1) + ".";
 
-            props.setProperty(prefixe + "id", Integer.toString(t.getId()));
-            props.setProperty(prefixe + "titre", t.getTitre());
-            props.setProperty(prefixe + "priorite", t.getPriorite().name());
-            props.setProperty(prefixe + "echeance",
+            props.setProperty(prefixe + CLE_ID, Integer.toString(t.getId()));
+            props.setProperty(prefixe + CLE_TITRE, t.getTitre());
+            props.setProperty(prefixe + CLE_PRIORITE, t.getPriorite().name());
+            props.setProperty(prefixe + CLE_ECHEANCE,
                     t.getEcheance() == null ? "" : t.getEcheance().toString());
-            props.setProperty(prefixe + "statut", t.getStatus().name());
+            props.setProperty(prefixe + CLE_STATUT, t.getStatus().name());
         }
-
         // Fichier temporaire dans le même dossier pour ne pas tronquer
         // la sauvegarde précédente si l'écriture échoue.
         Path dossier = chemin.toAbsolutePath().getParent();
