@@ -97,7 +97,7 @@ public class FileManager {
         Set<Integer> identifiants = new HashSet<>();
 
         try {
-            String nombre = champObligatoire(props, "task.count");
+            String nombre = champObligatoire(props, CLE_NOMBRE_TACHES);
             int count = Integer.parseInt(nombre.trim());
 
             if (count < 0) {
@@ -105,21 +105,21 @@ public class FileManager {
             }
 
             // Chaque tâche contient exactement cinq propriétés.
-            if (props.size() != 1L + 5L * count) {
+            if (props.size() != 1L + NOMBRE_CHAMPS_PAR_TACHE * count) {
                 throw new IllegalArgumentException(
                         "Nombre de propriétés incohérent avec task.count");
             }
 
             for (int i = 1; i <= count; i++) {
-                String prefixe = "task." + i + ".";
+                String prefixe = PREFIXE_TACHE + i + ".";
                 int id = Integer.parseInt(
-                        champObligatoire(props, prefixe + "id").trim());
-                String titre = champObligatoire(props, prefixe + "titre");
+                        champObligatoire(props, prefixe + CLE_ID).trim());
+                String titre = champObligatoire(props, prefixe + CLE_TITRE);
                 Priorite priorite = Priorite.valueOf(
-                        champObligatoire(props, prefixe + "priorite").trim());
-                String dateTexte = champObligatoire(props, prefixe + "echeance");
+                        champObligatoire(props, prefixe + CLE_PRIORITE).trim());
+                String dateTexte = champObligatoire(props, prefixe + CLE_ECHEANCE);
                 Status status = Status.valueOf(
-                        champObligatoire(props, prefixe + "statut").trim());
+                        champObligatoire(props, prefixe + CLE_STATUT).trim());
 
                 if (id <= 0 || !identifiants.add(id)) {
                     throw new IllegalArgumentException(
