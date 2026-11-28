@@ -1,8 +1,6 @@
 package taskflow;
 
 import java.time.LocalDate;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 public class Task {
     private final int id;
@@ -10,8 +8,6 @@ public class Task {
     private Priorite priorite;
     private Status status;
     private LocalDate echeance;
-    private static final Logger LOG =
-        LoggerFactory.getLogger(Task.class);
 
 //constructeurs pour une nouvelle tache
 
@@ -71,9 +67,6 @@ public class Task {
     //marquer la tache comme "done"
     public void terminer(){
         if(status == Status.TERMINEE){
-            
-            LOG.warn("Task {} already completed", id);
-            
             throw new IllegalArgumentException("Cette tache est deja terminee");
         }
         this.status = Status.TERMINEE;
