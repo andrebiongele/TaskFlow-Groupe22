@@ -3,10 +3,17 @@ package taskflow;
 import java.io.IOException;
 import java.nio.file.Path;
 import java.util.List;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public class Main {
 
+    private static final Logger LOG =
+            LoggerFactory.getLogger(Main.class);
+
     public static void main(String[] args) {
+
+        LOG.info("Application started");
 
         TaskManager taskManager = new TaskManager();
 
@@ -20,12 +27,16 @@ public class Main {
 
             taskManager.chargerTaches(tachesChargees);
 
+            LOG.info("Loaded {} tasks", tachesChargees.size());
+
             System.out.println(
                 tachesChargees.size()
                 + " tâche(s) chargée(s) avec succès."
             );
 
         } catch (IOException | IllegalArgumentException e) {
+
+            LOG.error("Failed to load tasks at startup", e);
 
             System.err.println(
                 "Erreur au démarrage : " + e.getMessage()

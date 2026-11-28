@@ -3,8 +3,13 @@ package taskflow;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public class TaskManager {
+
+    private static final Logger LOG = 
+        LoggerFactory.getLogger(TaskManager.class);
 
     // Liste des tâches en mémoire
     private final List<Task> taches = new ArrayList<>();
@@ -24,6 +29,7 @@ public class TaskManager {
             }
         }
 
+        LOG.warn("Unknown task id {}", id);
         throw new IllegalArgumentException(
             "Aucune tâche avec l'identifiant " + id
         );
@@ -46,6 +52,8 @@ public class TaskManager {
         );
 
         taches.add(nouvelleTache);
+
+        LOG.info("Task {} created", nouvelleTache.getId());
 
         prochainId++;
 
@@ -73,6 +81,8 @@ public class TaskManager {
         // La classe Task gère le changement de statut
         // et le cas où la tâche est déjà terminée.
         t.terminer();
+
+        LOG.info("Task {} completed", id);
     }
 
     // ==========================================
@@ -90,6 +100,8 @@ public class TaskManager {
         Task t = trouverTache(id);
 
         t.setPriorite(priorite);
+
+        LOG.info("Priority changed for task {}", id);
     }
 
     // ==========================================
@@ -108,6 +120,7 @@ public class TaskManager {
         Task t = trouverTache(id);
 
         t.setEcheance(echeance);
+        LOG.info("Due date updated for task {}", id);
     }
 
     // ==========================================
@@ -120,6 +133,7 @@ public class TaskManager {
 
         // null représente l'absence d'échéance
         t.setEcheance(null);
+        LOG.info("Due date removed for task {}", id);
     }
 
     // ==========================================
@@ -146,5 +160,7 @@ public class TaskManager {
 
      // Mettre à jour le prochain identifiant
      this.prochainId = prochainIdDisponible;
+
+    LOG.info("Loaded {} tasks into memory", tachesChargees.size());
     }
 }

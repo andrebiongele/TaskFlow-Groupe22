@@ -7,8 +7,13 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
 import java.util.Scanner;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public class ConsoleUI {
+
+        private static final Logger LOG =
+            LoggerFactory.getLogger(ConsoleUI.class);
 
     private static final int OPTION_QUITTER = 0;
     private static final int OPTION_AJOUTER_TACHE = 1;
@@ -18,6 +23,7 @@ public class ConsoleUI {
     private static final int OPTION_TERMINER_TACHE = 5;
     private static final int OPTION_MODIFIER_PRIORITE = 6;
     private static final int OPTION_RETIRER_ECHEANCE = 7;
+    private static final int OPTION_EXPORTER_EXCEL = 8;
 
     private final Scanner scanner;
     private final TaskManager taskManager;
@@ -48,6 +54,7 @@ public class ConsoleUI {
                 case OPTION_TERMINER_TACHE -> demanderTerminaisonTache(); // US04
                 case OPTION_MODIFIER_PRIORITE -> demanderModificationPriorite(); // US05
                 case OPTION_RETIRER_ECHEANCE -> demanderRetraitEcheance(); // US08
+                case OPTION_EXPORTER_EXCEL -> exporterExcel();
                 case OPTION_QUITTER -> { // US10
                     afficherMessage("Au revoir !");
                     return;
@@ -68,6 +75,7 @@ public class ConsoleUI {
     System.out.println(OPTION_TERMINER_TACHE + ". Terminer une tâche");
     System.out.println(OPTION_MODIFIER_PRIORITE + ". Modifier la priorité");
     System.out.println(OPTION_RETIRER_ECHEANCE + ". Retirer une échéance");
+    System.out.println(OPTION_EXPORTER_EXCEL + ". Exporter vers Excell");
     System.out.println(OPTION_QUITTER + ". Quitter");
     System.out.println("==============================");
 }
@@ -326,4 +334,32 @@ public class ConsoleUI {
     private void afficherMessage(String message) {
         System.out.println(message);
     }
+    private void exporterExcel() {
+
+    if (fileManager == null) {
+        afficherMessage(
+            "Erreur : gestionnaire de fichiers non configuré."
+        );
+        return;
+    }
+
+    try {
+
+        fileManager.exporterExcel(
+            taskManager.obtenirToutesLesTaches(),
+            "tasks.xlsx"
+        );
+
+        afficherMessage(
+            "Export Excel réussi : tasks.xlsx"
+        );
+
+    } catch (IOException e) {
+
+        afficherMessage(
+            "Erreur lors de l'export Excel : "
+            + e.getMessage()
+        );
+    }
+}
 }

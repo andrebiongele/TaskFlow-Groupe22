@@ -16,8 +16,18 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Properties;
 import java.util.Set;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import java.io.FileOutputStream;
+import org.apache.poi.ss.usermodel.Row;
+import org.apache.poi.ss.usermodel.Sheet;
+import org.apache.poi.ss.usermodel.Workbook;
+import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 
 public class FileManager {
+
+    private static final Logger LOG =
+            LoggerFactory.getLogger(FileManager.class);
 
     private final Path chemin;
 
@@ -64,6 +74,9 @@ public class FileManager {
                 Files.move(temporaire, chemin,
                         StandardCopyOption.REPLACE_EXISTING);
             }
+
+            LOG.info("Save successful");
+
         } finally {
             Files.deleteIfExists(temporaire);
         }
@@ -73,6 +86,9 @@ public class FileManager {
     // US03 : fichier illisible ou corrompu -> IOException, sans le modifier.
     public List<Task> charger() throws IOException {
         if (Files.notExists(chemin)) {
+            
+            LOG.info("No data file found, starting with empty task list");
+            
             return new ArrayList<>();
         }
 
@@ -81,6 +97,9 @@ public class FileManager {
                 chemin, StandardCharsets.UTF_8)) {
             props.load(reader);
         } catch (IllegalArgumentException e) {
+
+            LOG.error("Corrupted data file", e);
+
             throw new IOException("Fichier de données corrompu.", e);
         }
 
@@ -127,8 +146,12 @@ public class FileManager {
                 taches.add(new Task(id, titre, priorite, echeance, status));
             }
         } catch (IllegalArgumentException | DateTimeParseException e) {
+
+            LOG.error("Invalid data file", e);
+
             throw new IOException("Fichier de données invalide : " + e.getMessage(), e);
         }
+        LOG.info("Successfully loaded {} tasks", taches.size());
 
         return taches;
     }
@@ -140,4 +163,55 @@ public class FileManager {
         }
         return valeur;
     }
+    public void exporterExcel(
+            List<Task> taches,
+            String nomFichier) throws IOException {
+
+        Workbook workbook = new XSSFWorkbook();
+
+        Sheet sheet = workbook.createSheet("Taches");
+
+        Row header = sheet.createRow(0);
+
+        header.createCell(0).setCellValue("ID");
+        header.createCell(1).setCellValue("Titre");
+        header.createCell(2).setCellValue("Priorite");
+        header.createCell(3).setCellValue("Echeance");
+        header.createCell(4).setCellValue("Statut");
+
+        for (int i = 0; i < taches.size(); i++) {
+
+           Task t = taches.get(i);
+
+            Row row = sheet.createRow(i + 1);
+
+            row.createCell(0).setCellValue(t.getId());
+            row.createCell(1).setCellValue(t.getTitre());
+            row.createCell(2).setCellValue(
+                    t.getPriorite().toString());
+
+            row.createCell(3).setCellValue(
+                    t.getEcheance() == null
+                    ? ""
+                    : t.getEcheance().toString());
+
+            row.createCell(4).setCellValue(
+                    t.getStatus().toString());
+        }
+
+        try (FileOutputStream out =
+                new FileOutputStream(nomFichier)) {
+
+            workbook.write(out);
+
+            LOG.info(
+                "Excel export successful: {}",
+                nomFichier);
+
+        } finally {
+
+            workbook.close();
+        }
+    }
 }
+
