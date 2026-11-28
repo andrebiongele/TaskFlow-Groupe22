@@ -121,9 +121,7 @@ public class ConsoleUI {
             }
 
             try {
-                Task tache = taskManager.ajouterTache(titre, priorite, echeance);
-                afficherMessage("Tâche créée avec succès ! Identifiant : "
-                    + tache.getId());
+                creerTacheEtConfirmer(titre, priorite, echeance);
                 return;
             } catch (IllegalArgumentException e) {
                 afficherMessage("Erreur : " + e.getMessage());
@@ -288,6 +286,17 @@ public class ConsoleUI {
                 afficherMessage("Erreur : " + e.getMessage());
             }
         }
+    }
+
+    private void creerTacheEtConfirmer(
+            String titre,
+            Priorite priorite,
+            LocalDate echeance) {
+
+        Task tache = taskManager.ajouterTache(titre, priorite, echeance);
+
+        afficherMessage("Tâche créée avec succès ! Identifiant : "
+            + tache.getId());
     }
 
     private LocalDate convertirEcheanceFacultative(String saisie) {
