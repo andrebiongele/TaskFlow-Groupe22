@@ -45,7 +45,7 @@ Après fusion du filet de sécurité, relever au moins six mauvaises odeurs, app
 
 ### Diagnostic
 
-- **Responsable :** Membre A
+- **Responsable :** Andre Biongele
 - **Type de mauvaise odeur :** Duplicated Code
 - **Classe :** `ConsoleUI.java`
 - **Emplacement dans v1.0.0 :** lignes 102–103 et 260–261.
@@ -106,7 +106,7 @@ Aucun changement de comportement observé dans les huit scénarios de référenc
 
 ### Diagnostic
 
-- **Responsable :** Membre A
+- **Responsable :** Andre Biongele
 - **Mauvaise odeur :** Long Method
 - **Classe :** `ConsoleUI.java`
 - **Méthode :** `demanderInformationsTache()`
@@ -242,4 +242,104 @@ On a fait la même chose pour les huit options. Si un numéro doit changer, il s
 
 On a relancé les scénarios dans Git Bash sur Windows avec `bash verification/rejouer.sh`. Pour cet essai, le script utilisait UTF-8 pour les accents et tenait compte des fins de ligne Windows et Unix. **Les huit scénarios ont réussi, avec zéro échec.** On n’a observé aucun changement de comportement dans les scénarios rejoués.
 
+
+## R6 — Centralisation des constantes de persistance
+
+### Diagnostic
+
+- **Responsable :** Andre Biongele (réattribution de R6).
+- **Mauvaise odeur :** Magic Values.
+- **Classe :** `FileManager.java`.
+- **Méthodes concernées :** `sauvegarder()` et `charger()`.
+- **Emplacements dans v1.0.0 :** lignes 33–44 et 91–113.
+- **Technique appliquée :** Extract Constant.
+- **Branche :** `refactor/r6-constantes-persistance`.
+
+### Problème identifié
+
+Les clés du format de persistance étaient définies directement dans les méthodes de sauvegarde et de chargement. Cette répétition augmentait le risque d'incohérence entre la lecture et l'écriture des données. Le nombre de propriétés par tâche était également représenté par une valeur numérique littérale.
+
+### Avant le refactoring
+
+```java
+props.setProperty("task.count", Integer.toString(taches.size()));
+```
+
+```java
+String nombre = champObligatoire(props, "task.count");
+```
+
+```java
+if (props.size() != 1L + 5L * count)
+```
+
+### Après le refactoring
+
+Déclaration des constantes communes :
+
+```java
+private static final String CLE_NOMBRE_TACHES = "task.count";
+private static final String PREFIXE_TACHE = "task.";
+private static final String CLE_ID = "id";
+private static final String CLE_TITRE = "titre";
+private static final String CLE_PRIORITE = "priorite";
+private static final String CLE_ECHEANCE = "echeance";
+private static final String CLE_STATUT = "statut";
+
+private static final long NOMBRE_CHAMPS_PAR_TACHE = 5L;
+```
+
+Utilisation dans la sauvegarde :
+
+```java
+props.setProperty(CLE_NOMBRE_TACHES,
+    Integer.toString(taches.size()));
+```
+
+Utilisation dans le chargement :
+
+```java
+String nombre = champObligatoire(props, CLE_NOMBRE_TACHES);
+```
+
+Validation du nombre de propriétés :
+
+```java
+if (props.size() != 1L + NOMBRE_CHAMPS_PAR_TACHE * count)
+```
+
+### Bénéfices
+
+- Centralisation de la définition du format de persistance.
+- Suppression des valeurs magiques ciblées.
+- Réduction du risque d'incohérence entre lecture et écriture.
+- Amélioration de la lisibilité et de la maintenabilité.
+- Préparation de la séparation des responsabilités prévue dans R5.
+
+### Réalisation progressive
+
+| Commit | Transformation |
+|---|---|
+| `6eb925d` | Déclaration des constantes |
+| `263e9f1` | Utilisation dans la sauvegarde |
+| `4540103` | Utilisation dans le chargement |
+
+### Vérifications de non-régression
+
+Le filet de sécurité a été exécuté après les transformations.
+
+Résultat final :
+
+- Compilation réussie.
+- 8 scénarios réussis.
+- 0 scénario échoué.
+- Rechargement des données de référence v1.0.0 réussi.
+
+Comparaison complémentaire des fichiers de persistance : résultat à renseigner.
+
+### Impact fonctionnel
+
+Aucun changement de comportement observé dans les huit scénarios de référence.
+
+Les valeurs originales des clés, le type numérique du calcul, les règles de validation et le mécanisme de sauvegarde par fichier temporaire sont conservés.
 
