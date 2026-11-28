@@ -40,3 +40,70 @@ Le script actuel compare les sorties console, pas le contenu des fichiers de sau
 
 2. Diagnostic et refactorings 
 Après fusion du filet de sécurité, relever au moins six mauvaises odeurs, appartenant à au moins quatre types, avec les emplacements au commit v1.0.0, leurs conséquences et les corrections prévues. Réaliser les six refactorings et documenter au moins quatre extraits avant/après avec liens vers les PR. Ne pas présenter ces travaux comme déjà réalisés.
+
+## R2 — Centralisation de la conversion des priorités
+
+### Diagnostic
+
+- **Responsable :** Membre A
+- **Type de mauvaise odeur :** Duplicated Code
+- **Classe :** `ConsoleUI.java`
+- **Emplacement dans v1.0.0 :** lignes 102–103 et 260–261.
+- **Technique appliquée :** Extract Method.
+- **Branche :** `refactor/r2-conversion-priorite`
+
+### Problème identifié
+
+La logique de conversion des chaînes de caractères en valeurs de l'énumération Priorite était dupliquée dans les méthodes demanderInformationsTache() et demanderModificationPriorite(). Cette duplication augmentait le risque d'incohérence lors de modifications futures.
+
+### Avant le refactoring
+
+Les deux méthodes effectuaient indépendamment la conversion suivante :
+
+```java
+Priorite.valueOf(saisiePriorite
+    .toUpperCase(Locale.ROOT)
+    .replace('É', 'E'));
+```
+
+### Après le refactoring
+
+La logique commune est désormais centralisée dans une méthode privée :
+
+```java
+private Priorite convertirPriorite(String saisie) {
+    return Priorite.valueOf(
+        saisie.toUpperCase(Locale.ROOT)
+              .replace('É', 'E')
+    );
+}
+```
+
+Les deux méthodes concernées appellent désormais convertirPriorite().
+
+### Bénéfices
+
+- Suppression de la duplication.
+- Respect du principe DRY.
+- Amélioration de la maintenabilité.
+- Centralisation de la règle de conversion.
+- Conservation des règles de validation propres à chaque fonctionnalité.
+
+### Vérifications de non-régression
+
+Le script `./verification/rejouer.sh` a été exécuté après les modifications.
+
+- Scénarios réussis : 8.
+- Scénarios échoués : 0.
+- Nombre d'occurrences de Priorite.valueOf() dans ConsoleUI : 1.
+- Nombre d'appels à convertirPriorite() : 2.
+
+### Impact fonctionnel
+
+Aucun changement de comportement observé dans les huit scénarios de référence. La priorité par défaut, les messages d'erreur et les mécanismes d'annulation sont conservés.
+
+### Traçabilité
+
+- Issue GitHub : à compléter.
+- Pull Request : à compléter.
+- Résultat du test complémentaire : à compléter après exécution.
