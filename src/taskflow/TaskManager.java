@@ -135,16 +135,16 @@ public class TaskManager {
         }
 
         // Calculer le prochain ID disponible
-        int nouvelId = tachesChargees.stream()
-            .mapToInt(Task::getId)
-            .max()
-            .orElse(0) + 1;
+     int prochainIdDisponible = tachesChargees.stream()
+         .mapToInt(Task::getId)
+         .max()
+         .orElse(0) + 1;
 
-        // Restaurer les tâches
-        this.taches.clear();
-        this.taches.addAll(tachesChargees);
+     // Restaurer les tâches
+     this.taches.clear();
+     this.taches.addAll(tachesChargees);
 
-        // Mettre à jour le prochain identifiant
-        this.prochainId = nouvelId;
+     // Mettre à jour le prochain identifiant
+     this.prochainId = prochainIdDisponible;
     }
 }
