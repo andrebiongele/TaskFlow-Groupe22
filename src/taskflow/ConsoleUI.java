@@ -99,8 +99,7 @@ public class ConsoleUI {
             try {
                 priorite = saisiePriorite.isEmpty()
                     ? Priorite.NORMALE
-                    : Priorite.valueOf(saisiePriorite
-                        .toUpperCase(Locale.ROOT).replace('É', 'E'));
+                    : convertirPriorite(saisiePriorite);
             } catch (IllegalArgumentException e) {
                 afficherMessage("Erreur : priorité invalide.");
                 continue;
@@ -257,8 +256,8 @@ public class ConsoleUI {
             }
 
             try {
-                Priorite priorite = Priorite.valueOf(saisiePriorite
-                    .toUpperCase(Locale.ROOT).replace('É', 'E'));
+                Priorite priorite = convertirPriorite(saisiePriorite);
+
                 taskManager.modifierPriorite(id, priorite);
                 afficherMessage("Priorité de la tâche #" + id + " modifiée avec succès.");
                 return;
@@ -290,6 +289,13 @@ public class ConsoleUI {
                 afficherMessage("Erreur : " + e.getMessage());
             }
         }
+    }
+
+    private Priorite convertirPriorite(String saisie) {
+    return Priorite.valueOf(
+        saisie.toUpperCase(Locale.ROOT)
+              .replace('É', 'E')
+    );
     }
 
     private void afficherMessage(String message) {
