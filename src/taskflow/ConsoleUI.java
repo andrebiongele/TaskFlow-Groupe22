@@ -10,6 +10,15 @@ import java.util.Scanner;
 
 public class ConsoleUI {
 
+    private static final int OPTION_QUITTER = 0;
+    private static final int OPTION_AJOUTER_TACHE = 1;
+    private static final int OPTION_AJOUTER_OU_MODIFIER_ECHEANCE = 2;
+    private static final int OPTION_SAUVEGARDER_TACHES = 3;
+    private static final int OPTION_AFFICHER_TACHES = 4;
+    private static final int OPTION_TERMINER_TACHE = 5;
+    private static final int OPTION_MODIFIER_PRIORITE = 6;
+    private static final int OPTION_RETIRER_ECHEANCE = 7;
+
     private final Scanner scanner;
     private final TaskManager taskManager;
     private final FileManager fileManager;
@@ -31,15 +40,15 @@ public class ConsoleUI {
             afficherMenu();
             int choix = demanderChoix();
 
-            switch (choix) {
-                case 1 -> demanderInformationsTache();  // US01
-                case 2 -> demanderEcheance();           // US06, US07
-                case 3 -> sauvegarderTaches();           // US09, US14
-                case 4 -> afficherTaches();              // US02
-                case 5 -> demanderTerminaisonTache();    // US04
-                case 6 -> demanderModificationPriorite();// US05
-                case 7 -> demanderRetraitEcheance();     // US08
-                case 0 -> {                             // US10
+              switch (choix) {
+                case OPTION_AJOUTER_TACHE -> demanderInformationsTache(); // US01
+                case OPTION_AJOUTER_OU_MODIFIER_ECHEANCE -> demanderEcheance(); // US06, US07
+                case OPTION_SAUVEGARDER_TACHES -> sauvegarderTaches(); // US09, US14
+                case OPTION_AFFICHER_TACHES -> afficherTaches(); // US02
+                case OPTION_TERMINER_TACHE -> demanderTerminaisonTache(); // US04
+                case OPTION_MODIFIER_PRIORITE -> demanderModificationPriorite(); // US05
+                case OPTION_RETIRER_ECHEANCE -> demanderRetraitEcheance(); // US08
+                case OPTION_QUITTER -> { // US10
                     afficherMessage("Au revoir !");
                     return;
                 }
@@ -49,19 +58,19 @@ public class ConsoleUI {
     }
 
     private void afficherMenu() {
-        System.out.println("\n========== TASKFLOW ==========");
-        System.out.println("1. Ajouter une tâche");
-        System.out.println("2. Ajouter ou modifier une échéance");
-        if (fileManager != null) {
-            System.out.println("3. Sauvegarder les tâches");
-        }
-        System.out.println("4. Afficher les tâches");
-        System.out.println("5. Terminer une tâche");
-        System.out.println("6. Modifier la priorité");
-        System.out.println("7. Retirer une échéance");
-        System.out.println("0. Quitter");
-        System.out.println("==============================");
+    System.out.println("\n========== TASKFLOW ==========");
+    System.out.println(OPTION_AJOUTER_TACHE + ". Ajouter une tâche");
+    System.out.println(OPTION_AJOUTER_OU_MODIFIER_ECHEANCE + ". Ajouter ou modifier une échéance");
+    if (fileManager != null) {
+        System.out.println(OPTION_SAUVEGARDER_TACHES + ". Sauvegarder les tâches");
     }
+    System.out.println(OPTION_AFFICHER_TACHES + ". Afficher les tâches");
+    System.out.println(OPTION_TERMINER_TACHE + ". Terminer une tâche");
+    System.out.println(OPTION_MODIFIER_PRIORITE + ". Modifier la priorité");
+    System.out.println(OPTION_RETIRER_ECHEANCE + ". Retirer une échéance");
+    System.out.println(OPTION_QUITTER + ". Quitter");
+    System.out.println("==============================");
+}
 
     private int demanderChoix() {
         System.out.print("Votre choix : ");

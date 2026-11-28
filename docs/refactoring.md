@@ -202,3 +202,44 @@ Aucun changement de comportement observé dans les scénarios de référence.
 
 L'ordre des saisies, les messages, les annulations, les exceptions et les instructions de contrôle sont conservés.
 
+## R3 — Remplacer les nombres magiques du menu
+
+### Diagnostic
+
+- **Mauvaise odeur** — Nombres magiques.
+- **Emplacement dans `v1.0.0`** — `src/taskflow/ConsoleUI.java`, dans `demarrer()` (lignes 34–47) et `afficherMenu()` (lignes 51–64).
+- **Technique appliquée** — Extraction de constantes (*Extract Constant*).
+
+Les numéros du menu étaient écrits deux fois, dans le `switch` qui lance les actions et dans le texte affiché. Si on changeait un numéro à un seul endroit, le choix affiché pouvait ne plus correspondre à la bonne action.
+
+### Avant et après le refactoring
+
+**Avant**, le numéro `1` était écrit directement dans les deux méthodes.
+
+```java
+// Dans demarrer()
+case 1 -> demanderInformationsTache();
+
+// Dans afficherMenu()
+System.out.println("1. Ajouter une tâche");
+```
+
+**Après**, on a donné un nom à chaque numéro, puis on a utilisé la même constante dans les deux méthodes.
+
+```java
+private static final int OPTION_AJOUTER_TACHE = 1;
+
+// Dans demarrer()
+case OPTION_AJOUTER_TACHE -> demanderInformationsTache();
+
+// Dans afficherMenu()
+System.out.println(OPTION_AJOUTER_TACHE + ". Ajouter une tâche");
+```
+
+On a fait la même chose pour les huit options. Si un numéro doit changer, il suffit maintenant de le modifier à un seul endroit.
+
+### Vérification de non-régression
+
+On a relancé les scénarios dans Git Bash sur Windows avec `bash verification/rejouer.sh`. Pour cet essai, le script utilisait UTF-8 pour les accents et tenait compte des fins de ligne Windows et Unix. **Les huit scénarios ont réussi, avec zéro échec.** On n’a observé aucun changement de comportement dans les scénarios rejoués.
+
+
