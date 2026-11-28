@@ -111,20 +111,17 @@ public class ConsoleUI {
                 return;
             }
 
-            LocalDate echeance = null;
+            LocalDate echeance;
+
             try {
-                if (!saisieDate.isEmpty()) {
-                    echeance = LocalDate.parse(saisieDate);
-                }
+                echeance = convertirEcheanceFacultative(saisieDate);
             } catch (DateTimeParseException e) {
                 afficherMessage("Erreur : date invalide.");
                 continue;
             }
 
             try {
-                Task tache = taskManager.ajouterTache(titre, priorite, echeance);
-                afficherMessage("Tâche créée avec succès ! Identifiant : "
-                    + tache.getId());
+                creerTacheEtConfirmer(titre, priorite, echeance);
                 return;
             } catch (IllegalArgumentException e) {
                 afficherMessage("Erreur : " + e.getMessage());
@@ -289,6 +286,25 @@ public class ConsoleUI {
                 afficherMessage("Erreur : " + e.getMessage());
             }
         }
+    }
+
+    private void creerTacheEtConfirmer(
+            String titre,
+            Priorite priorite,
+            LocalDate echeance) {
+
+        Task tache = taskManager.ajouterTache(titre, priorite, echeance);
+
+        afficherMessage("Tâche créée avec succès ! Identifiant : "
+            + tache.getId());
+    }
+
+    private LocalDate convertirEcheanceFacultative(String saisie) {
+        if (saisie.isEmpty()) {
+            return null;
+        }
+
+        return LocalDate.parse(saisie);
     }
 
     private Priorite convertirPriorite(String saisie) {
