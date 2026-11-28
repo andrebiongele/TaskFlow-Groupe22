@@ -19,6 +19,16 @@ import java.util.Set;
 
 public class FileManager {
 
+    private static final String CLE_NOMBRE_TACHES = "task.count";
+    private static final String PREFIXE_TACHE = "task.";
+    private static final String CLE_ID = "id";
+    private static final String CLE_TITRE = "titre";
+    private static final String CLE_PRIORITE = "priorite";
+    private static final String CLE_ECHEANCE = "echeance";
+    private static final String CLE_STATUT = "statut";
+
+    private static final long NOMBRE_CHAMPS_PAR_TACHE = 5L;
+
     private final Path chemin;
 
     public FileManager(Path chemin) {
