@@ -243,7 +243,7 @@ On a fait la même chose pour les huit options. Si un numéro doit changer, il s
 On a relancé les scénarios dans Git Bash sur Windows avec `bash verification/rejouer.sh`. Pour cet essai, le script utilisait UTF-8 pour les accents et tenait compte des fins de ligne Windows et Unix. **Les huit scénarios ont réussi, avec zéro échec.** On n’a observé aucun changement de comportement dans les scénarios rejoués.
 
 
-## R6 — Centralisation des constantes de persistance
+## R6 — Séparer la sérialisation de la gestion des fichiers
 
 ### Diagnostic
 
@@ -343,3 +343,67 @@ Aucun changement de comportement observé dans les huit scénarios de référenc
 
 Les valeurs originales des clés, le type numérique du calcul, les règles de validation et le mécanisme de sauvegarde par fichier temporaire sont conservés.
 
+# Refactoring - Extract Class (TaskPropertiesCodec)
+
+## Contexte
+
+La classe `FileManager` contenait plusieurs responsabilités :
+
+- Lecture et écriture des fichiers
+- Sérialisation des objets `Task` vers des `Properties`
+- Désérialisation des `Properties` vers des objets `Task`
+- Validation des données des tâches chargées
+
+Ces responsabilités possèdent des raisons d'évolution différentes et rendaient la classe plus difficile à maintenir.
+
+## Refactoring appliqué
+
+Patron de refactoring utilisé : **Extract Class**
+
+Une nouvelle classe nommée `TaskPropertiesCodec` a été ajoutée afin d'encapsuler toute la logique de conversion entre les objets `Task` et les objets `Properties` de Java.
+
+### Responsabilités déplacées vers TaskPropertiesCodec
+
+- Encodage des tâches en propriétés (`encoder`)
+- Décodage des propriétés en tâches (`decoder`)
+- Validation des champs obligatoires
+- Validation des identifiants, des titres, du nombre de propriétés et de l'intégrité des données des tâches
+
+### Responsabilités conservées dans FileManager
+
+- Lecture des fichiers de propriétés
+- Écriture des fichiers de propriétés
+- Gestion des fichiers temporaires de sauvegarde
+- Remplacement atomique des fichiers
+- Conversion des erreurs de validation en `IOException`
+
+## Bénéfices
+
+- Meilleur respect du principe de responsabilité unique (Single Responsibility Principle).
+- Réduction de la complexité de `FileManager`.
+- Meilleure séparation entre le stockage physique des données et leur conversion.
+- Maintenance et évolution du format de fichier facilitées.
+
+## Compatibilité
+
+Le refactoring préserve :
+
+- Les signatures publiques de `FileManager`
+- Le format de fichier `.properties` existant
+- Les règles de validation existantes
+- Les messages d'exception existants
+- Le mécanisme de sauvegarde utilisant un fichier temporaire et un déplacement atomique
+
+## Vérification
+
+Les scénarios de non-régression suivants ont été validés :
+
+- Sauvegarde réussie des tâches
+- Chargement réussi d'un fichier de tâches valide
+- Retour d'une liste vide lorsqu'aucun fichier n'existe
+- Détection des propriétés obligatoires manquantes
+- Détection des identifiants dupliqués
+- Détection d'un nombre de tâches invalide
+- Détection des titres vides
+- Détection des dates invalides
+- Conservation du comportement des exceptions en présence de fichiers corrompus
