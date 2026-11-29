@@ -407,3 +407,73 @@ Les scénarios de non-régression suivants ont été validés :
 - Détection des titres vides
 - Détection des dates invalides
 - Conservation du comportement des exceptions en présence de fichiers corrompus
+
+
+## R4 — Renommer la variable `nouvelId`
+
+### Diagnostic
+
+- **Responsable :** DABIE MAGBI ARMEL LAURENS
+- **Type de mauvaise odeur :** Mysterious Name
+- **Classe :** `TaskManager.java`
+- **Méthode :** `chargerTaches()`
+- **Emplacement dans v1.0.0 :** lignes 138 et 148.
+- **Technique appliquée :** Rename Symbol (`F2`).
+- **Branche :** `refactor/R4-renommer-nouvel-id`
+- **Issue / Pull Request :** Issue #33 — https://github.com/andrebiongele/TaskFlow-Groupe22/pull/XX
+
+### Problème identifié
+
+Dans `chargerTaches()`, la variable locale `nouvelId` prêtait à confusion : son nom laissait croire qu'elle contenait l'identifiant d'une nouvelle tâche, alors qu'elle stockait le prochain identifiant libre calculé après le rechargement des tâches existantes.
+
+### Avant le refactoring
+
+```java
+// Calculer le prochain ID disponible
+int nouvelId = tachesChargees.stream()
+    .mapToInt(Task::getId)
+    .max()
+    .orElse(0) + 1;
+
+// Restaurer les tâches
+this.taches.clear();
+this.taches.addAll(tachesChargees);
+
+// Mettre à jour le prochain identifiant
+this.prochainId = nouvelId;
+```
+
+### Après le refactoring
+
+```java
+// Calculer le prochain ID disponible
+int prochainIdDisponible = tachesChargees.stream()
+    .mapToInt(Task::getId)
+    .max()
+    .orElse(0) + 1;
+
+// Restaurer les tâches
+this.taches.clear();
+this.taches.addAll(tachesChargees);
+
+// Mettre à jour le prochain identifiant
+this.prochainId = prochainIdDisponible;
+```
+
+### Bénéfices
+
+- Clarification immédiate du rôle de la variable à la lecture.
+- Cohérence avec l'attribut de classe `prochainId`.
+- Réduction du risque d'erreur d'attribution d'identifiant lors des évolutions futures (notamment le rechargement des données `v1.0.0`).
+
+### Vérifications de non-régression
+
+Le script `./verification/rejouer.sh` a été exécuté après le renommage :
+
+- Scénarios réussis : 8.
+- Scénarios échoués : 0.
+- Occurrences de `nouvelId` restantes dans `TaskManager.java` : 0.
+
+### Impact fonctionnel
+
+Aucun changement de comportement observé dans les huit scénarios de référence. Le calcul et la mise à jour du prochain identifiant après rechargement restent identiques.
