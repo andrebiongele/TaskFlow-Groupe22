@@ -420,7 +420,6 @@ Les scénarios de non-régression suivants ont été validés :
 - **Emplacement dans v1.0.0 :** lignes 138 et 148.
 - **Technique appliquée :** Rename Symbol (`F2`).
 - **Branche :** `refactor/R4-renommer-nouvel-id`
-- **Issue / Pull Request :** Issue #33 — https://github.com/andrebiongele/TaskFlow-Groupe22/pull/XX
 
 ### Problème identifié
 
