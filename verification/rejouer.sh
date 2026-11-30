@@ -17,9 +17,7 @@ mkdir -p "$travail/classes"
 # 3. Compiler TaskFlow
 echo "Compilation de TaskFlow..."
 
-javac -encoding UTF-8 \
-    -d "$travail/classes" \
-    "$projet"/src/taskflow/*.java
+javac -encoding UTF-8 -d "$travail/classes" "$projet"/src/main/java/taskflow/*.java
 
 # Compteurs
 reussis=0
