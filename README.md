@@ -61,21 +61,55 @@ Le menu prévu dans la version intégrée est :
 
 > **État de la livraison :** la liste ci-dessus décrit la version d'intégration prévue. Avant la remise, confirmer que chaque fonctionnalité est présente et testée **dans le commit final de `main`**. Les fonctionnalités non fusionnées doivent être indiquées comme telles dans les Issues et dans `docs/verification.md`.
 
-## 3. Prérequis
+## Prérequis
 
-- **JDK 21** (version de référence de l'équipe), installé et accessible depuis le terminal.
-- Git, pour récupérer et mettre à jour le dépôt.
-- Un terminal (macOS, Windows ou Linux). VS Code est facultatif.
-- Aucun serveur, base de données ou bibliothèque externe n'est requis.
+- Java JDK 21.
+- Connexion Internet pour les téléchargements Maven initiaux.
 
-Vérifier Java :
+Maven Wrapper est fourni avec le projet.
+
+## Compilation
+
+### macOS / Linux
 
 ```bash
-java -version
-javac -version
+./mvnw clean package
 ```
 
-Les deux commandes doivent indiquer Java 21 pour reproduire l'environnement de développement de l'équipe.
+### Windows
+
+```powershell
+.\mvnw.cmd clean package
+```
+
+## Exécution
+
+Depuis la racine du projet :
+
+```bash
+java -cp target/taskflow-1.1.0-SNAPSHOT.jar taskflow.Main
+```
+
+## Vérification de non-régression
+
+Sous macOS, Linux ou un environnement Bash compatible :
+
+```bash
+./verification/rejouer.sh
+```
+
+Le script construit l'application et rejoue les huit scénarios historiques du mini-projet 1.
+
+## Persistance
+
+Les tâches sont sauvegardées dans `data/tasks.properties`, relativement au répertoire de travail de l'application.
+
+## Documentation
+
+- [Refactorings](docs/refactoring.md)
+- [Construction et dépendances](docs/build.md)
+- [Vérification](docs/verification.md)
+- [Organisation de l'équipe](docs/organisation.md)
 
 ## 4. Récupérer, compiler et lancer
 
