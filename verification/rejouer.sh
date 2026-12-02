@@ -15,11 +15,14 @@ trap 'rm -rf "$travail"' EXIT
 mkdir -p "$travail/classes"
 
 # 3. Compiler TaskFlow
-echo "Compilation de TaskFlow..."
+echo "Construction de TaskFlow avec Maven Wrapper..."
 
-javac -encoding UTF-8 \
-    -d "$travail/classes" \
-    "$projet"/src/taskflow/*.java
+(
+    cd "$projet"
+    ./mvnw clean package
+)
+
+jar="$projet/target/taskflow-1.1.0-SNAPSHOT.jar"
 
 # Compteurs
 reussis=0
@@ -45,7 +48,7 @@ do
     # 5. Exécuter et comparer avec la référence
     if (
         cd "$dossier"
-        java -cp "$travail/classes" taskflow.Main \
+        java -cp "$jar" taskflow.Main \
             < "$scenario" > sortie.txt 2>&1
     ) && diff -u \
         "$projet/verification/references/$nom" \
