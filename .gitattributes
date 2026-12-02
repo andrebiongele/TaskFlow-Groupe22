@@ -1,0 +1,5 @@
+*.sh text eol=lf
+verification/references/*.txt text eol=lf
+verification/scenarios/*.txt text eol=lf
+*.cmd -text
+mvnw text eol=lf

@@ -50,7 +50,7 @@ do
         cd "$dossier"
         java -cp "$jar" taskflow.Main \
             < "$scenario" > sortie.txt 2>&1
-    ) && diff -u \
+    ) && diff -u --strip-trailing-cr \
         "$projet/verification/references/$nom" \
         "$dossier/sortie.txt"
     then
