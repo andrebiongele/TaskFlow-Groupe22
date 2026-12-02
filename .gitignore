@@ -29,3 +29,12 @@ out/
 
 # Fichiers Tests
 /TestAjout.java
+
+# Maven - fichiers generes
+/target/
+
+# Journalisation
+/logs/
+
+# Fichiers systeme macOS
+.DS_Store
