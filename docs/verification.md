@@ -71,7 +71,7 @@ Version : Itération 2
 
 Responsable : ANDRE  
 Type : Vérifications manuelles  
-Version : Itération 2
+Version : V1.0.0
 
 | Test | Données utilisées | Résultat attendu | Résultat observé | Conclusion |
 |---|---|---|---|---|
@@ -89,3 +89,52 @@ Le calcul du prochain identifiant après chargement fonctionne correctement, ce 
 ## Anomalies connues
 
 Aucune anomalie observée lors des tests de US11 et US13.
+
+## Vérification de l'exportation Excel
+
+Responsable : ANDRE  
+Type : Vérifications manuelles 
+
+### Évolution fonctionnelle du menu
+
+L'introduction de US15 et US16 ajoute volontairement une nouvelle option :
+
+```text
+8. Exporter les tâches vers Excel
+```
+
+Les références historiques issues de v1.0.0 sont conservées sans modification.
+
+Le script rejouer.sh construit une référence temporaire en ajoutant uniquement cette nouvelle option avant l'option Quitter.
+
+La sortie réelle est ensuite comparée exactement avec cette référence adaptée.
+
+Cette démarche permet de distinguer une évolution fonctionnelle attendue d'une régression.
+
+### Tests des nouvelles fonctionnalités
+
+Les fichiers verification/verifier-export.sh et verification/VerifierExcel.java permettent de vérifier :
+
+- L'exportation avec le nom par défaut.
+- L'exportation avec un nom personnalisé.
+- Le refus des extensions invalides.
+- Le retour au menu après annulation ou erreur.
+- La journalisation des réussites et des erreurs.
+- La conservation du fichier de persistance.
+- La génération d'un classeur contenant uniquement les en-têtes.
+- Le contenu des cellules.
+- Le type et la valeur des dates Excel.
+- Les échéances absentes.
+
+### Exécution
+
+Depuis la racine du projet :
+
+```bash
+./verification/rejouer.sh
+./verification/verifier-export.sh
+```
+
+Le premier script construit l'application et vérifie les scénarios historiques. Le deuxième vérifie les fonctionnalités d'exportation Excel.
+
+Les tests utilisent des environnements temporaires indépendants afin de ne pas modifier les données réelles de l'utilisateur.
