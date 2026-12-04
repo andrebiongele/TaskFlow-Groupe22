@@ -1,4 +1,3 @@
-
 #!/usr/bin/env bash
 
 set -eu
@@ -6,13 +5,11 @@ set -eu
 # 1. Identifier la racine du projet
 projet="$(cd "$(dirname "$0")/.." && pwd)"
 
-# 2. Créer un environnement temporaire
+# 2. Creer un environnement temporaire
 travail=$(mktemp -d)
 
-# Nettoyer les fichiers temporaires à la fin
+# Nettoyer les fichiers temporaires a la fin
 trap 'rm -rf "$travail"' EXIT
-
-mkdir -p "$travail/classes"
 
 # 3. Compiler TaskFlow
 echo "Construction de TaskFlow avec Maven Wrapper..."
@@ -28,30 +25,47 @@ jar="$projet/target/taskflow-1.1.0-SNAPSHOT.jar"
 reussis=0
 echoues=0
 
-# 4. Parcourir tous les scénarios
+# 4. Parcourir tous les scenarios historiques
 for scenario in "$projet"/verification/scenarios/*.txt
 do
     nom=$(basename "$scenario")
 
     echo "Exécution : $nom"
 
-    # Chaque scénario possède son propre environnement
+    # Chaque scenario possede son propre environnement
     dossier="$travail/${nom%.txt}"
+
     mkdir -p "$dossier/data"
 
-    # Préparer les données du scénario de rechargement
+    # Preparer les donnees du scenario de rechargement
     if [ "$nom" = "07-rechargement.txt" ]; then
         cp "$projet/verification/donnees/tasks-v1.0.0.properties" \
            "$dossier/data/tasks.properties"
     fi
 
-    # 5. Exécuter et comparer avec la référence
+    # 5. Construire la reference attendue pour MP2
+    # Les references historiques restent intactes.
+    # Seule l'option Excel est ajoutee au menu attendu.
+
+    awk '
+        $0 == "0. Quitter" {
+            print "8. Exporter les tâches vers Excel"
+        }
+        {
+            print
+        }
+    ' "$projet/verification/references/$nom" \
+        > "$dossier/reference-mp2.txt"
+
+    # 6. Executer et comparer avec la reference adaptee
     if (
         cd "$dossier"
+
         java -cp "$jar:$projet/target/dependency/*" taskflow.Main \
             < "$scenario" > sortie.txt 2>&1
+
     ) && diff -u \
-        "$projet/verification/references/$nom" \
+        "$dossier/reference-mp2.txt" \
         "$dossier/sortie.txt"
     then
         echo "REUSSI : $nom"
@@ -64,7 +78,7 @@ do
     echo ""
 done
 
-# 6. Afficher le bilan
+# 7. Afficher le bilan
 echo "========== BILAN =========="
 echo "Scénarios réussis : $reussis"
 echo "Scénarios échoués : $echoues"
