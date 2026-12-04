@@ -8,9 +8,9 @@ travail=$(mktemp -d)
 
 trap 'rm -rf "$travail"' EXIT
 
-jar="$projet/target/taskflow-1.1.0-SNAPSHOT.jar"
+jar="$projet/target/taskflow-1.1.0.jar"
 
-classpath="$jar:$projet/target/dependency/*"
+classpath="$jar"
 
 mkdir -p "$travail/avec-taches/data"
 mkdir -p "$travail/sans-taches/data"
@@ -24,7 +24,7 @@ cp "$projet/verification/donnees/tasks-v1.0.0.properties" \
     cd "$travail/avec-taches"
 
     printf '8\n\n8\nrapport.xlsx\n8\nrapport.pdf\n8\n/annuler\n8\ndossier-inexistant/rapport.xlsx\n0\n' |
-        java -cp "$classpath" taskflow.Main > sortie.txt 2>&1
+        java -jar "$jar" > sortie.txt 2>&1
 )
 
 # Verifier les fichiers produits
@@ -74,7 +74,7 @@ echo "REUSSI : conservation des donnees"
     cd "$travail/sans-taches"
 
     printf '8\nvide.xlsx\n0\n' |
-        java -cp "$classpath" taskflow.Main > sortie.txt 2>&1
+        java -jar "$jar"> sortie.txt 2>&1
 )
 
 test -f "$travail/sans-taches/vide.xlsx"

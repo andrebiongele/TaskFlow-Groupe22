@@ -61,40 +61,59 @@ Le menu prévu dans la version intégrée est :
 
 > **État de la livraison :** la liste ci-dessus décrit la version d'intégration prévue. Avant la remise, confirmer que chaque fonctionnalité est présente et testée **dans le commit final de `main`**. Les fonctionnalités non fusionnées doivent être indiquées comme telles dans les Issues et dans `docs/verification.md`.
 
-## Prérequis
+## Installation et exécution
 
-- Java JDK 21.
-- Connexion Internet pour les téléchargements Maven initiaux.
+### Prérequis
 
-Maven Wrapper est fourni avec le projet.
+- Java 21 ou une version compatible.
+- Git, uniquement pour récupérer les sources et construire le projet.
 
-## Compilation
+### Exécution à partir de la version distribuée
 
-### macOS / Linux
+Télécharger le fichier taskflow-1.1.0.jar depuis la section Releases du dépôt GitHub.
+
+Ouvrir un terminal dans le dossier contenant le fichier, puis exécuter :
 
 ```bash
-./mvnw clean package
+java -jar taskflow-1.1.0.jar
 ```
 
-### Windows
+Aucune installation de Maven ou de bibliothèque externe n'est nécessaire pour utiliser cette version.
+
+### Construction depuis les sources
+
+```bash
+git clone https://github.com/andrebiongele/TaskFlow-Groupe22.git
+cd TaskFlow-Groupe22
+./mvnw clean package
+java -jar target/taskflow-1.1.0.jar
+```
+
+Sous Windows :
 
 ```powershell
 .\mvnw.cmd clean package
+java -jar target/taskflow-1.1.0.jar
 ```
 
-## Exécution
+### Vérifications automatisées
 
-Depuis la racine du projet :
+Sous macOS, Linux ou un environnement Bash compatible :
 
 ```bash
-java -cp "target/taskflow-1.1.0-SNAPSHOT.jar:target/dependency/*" taskflow.Main
-```
-Pour Windows : 
-
-```bash
-java -cp "target/taskflow-1.1.0-SNAPSHOT.jar;target/dependency/*" taskflow.Main
+./verification/rejouer.sh
+./verification/verifier-export.sh
 ```
 
+### Fichiers générés
+
+| Fichier | Rôle |
+|---|---|
+| data/tasks.properties | Persistance des tâches |
+| logs/taskflow.log | Journalisation technique |
+| tasks.xlsx | Export Excel par défaut |
+
+Ces fichiers sont créés relativement au répertoire de travail de l'application.
 
 ## Vérification de non-régression
 
