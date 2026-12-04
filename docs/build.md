@@ -147,9 +147,26 @@ Cette vérification confirme la reconstruction depuis un clone propre sur la mac
 
 ## 12. Gestion des dépendances externes — Volet C
 
-À ce stade, aucune dépendance applicative externe n'est déclarée.
+### 12.1 Journalisation (SLF4J et Logback)
 
-Cette section sera complétée lors de l'intégration de SLF4J, Logback et Apache POI, avec une analyse des dépendances directes, transitives, de leurs scopes et de leur impact sur la taille de l'artefact.
+La journalisation applicative repose sur la façade **SLF4J** et l'implémentation **Logback**, compatibles avec Java 21 :
+
+| Dépendance | Type | Scope | Rôle |
+|---|---|---|---|
+| `ch.qos.logback:logback-classic:1.5.16` | Directe | `compile` | Implémentation concrète du moteur de journalisation chargée à l'exécution |
+| `ch.qos.logback:logback-core:1.5.16` | Transitive | `compile` | Noyau de gestion des appenders et encodeurs Logback |
+| `org.slf4j:slf4j-api` | Transitive | `compile` | Façade utilisée dans les classes Java (`Logger` et `LoggerFactory`) pour découpler le code du moteur sous-jacent |
+
+#### Configuration (`src/main/resources/logback.xml`)
+
+- **Destination :** `FileAppender` configuré sur `logs/taskflow.log` en encodage `UTF-8` (mode ajout). Aucun `ConsoleAppender` n'est actif afin de ne pas altérer la sortie standard contrôlée par le filet de sécurité.
+- **Format des entrées :** `%d{yyyy-MM-dd HH:mm:ss.SSS} [%-5level] %logger{36} - %msg%n`.
+- **Niveau racine :** `INFO` (enregistre les événements `INFO`, `WARN` et `ERROR`).
+- **Confidentialité :** seuls les identifiants numériques (`id`) et compteurs de tâches sont journalisés ; aucun titre de tâche ni donnée personnelle n'est enregistré.
+
+### 12.2 Export Excel (Apache POI — à compléter)
+
+La dépendance Apache POI (`poi-ooxml`), la passerelle `log4j-to-slf4j` ainsi que l'analyse complète de l'arbre des dépendances et de la taille de l'artefact seront ajoutées lors de l'intégration de l'export Excel.
 
 ## 13. Conclusion
 

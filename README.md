@@ -104,6 +104,16 @@ Le script construit l'application et rejoue les huit scénarios historiques du m
 
 Les tâches sont sauvegardées dans `data/tasks.properties`, relativement au répertoire de travail de l'application.
 
+## Journalisation
+
+TaskFlow enregistre ses événements d'exécution dans le fichier **`logs/taskflow.log`** (créé automatiquement au démarrage et ignoré par Git) sans interférer avec l'affichage console :
+
+- **`INFO`** : démarrage et arrêt de l'application, nombre de tâches chargées au lancement, sauvegardes réussies.
+- **`WARN`** : saisies utilisateur invalides refusées dans le menu, identifiant de tâche inconnu, tentative de terminer une tâche déjà terminée.
+- **`ERROR`** : fichier `data/tasks.properties` illisible ou corrompu au démarrage, échec d'écriture lors de la sauvegarde.
+
+Conformément aux règles de confidentialité du projet, seuls les identifiants (`id`) et compteurs de tâches sont inscrits dans le journal ; aucun titre de tâche ni donnée personnelle n'est enregistré.
+
 ## Documentation
 
 - [Refactorings](docs/refactoring.md)
