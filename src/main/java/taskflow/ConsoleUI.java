@@ -1,5 +1,7 @@
 package taskflow;
 
+import java.nio.file.Path;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -24,10 +26,12 @@ public class ConsoleUI {
     private static final int OPTION_TERMINER_TACHE = 5;
     private static final int OPTION_MODIFIER_PRIORITE = 6;
     private static final int OPTION_RETIRER_ECHEANCE = 7;
+    private static final int OPTION_EXPORTER_EXCEL = 8;
 
     private final Scanner scanner;
     private final TaskManager taskManager;
     private final FileManager fileManager;
+    private final ExcelExporter excelExporter = new ExcelExporter();
 
     // Constructeur historique, conservé pour la compatibilité.
     public ConsoleUI(TaskManager taskManager) {
@@ -54,6 +58,7 @@ public class ConsoleUI {
                 case OPTION_TERMINER_TACHE -> demanderTerminaisonTache(); // US04
                 case OPTION_MODIFIER_PRIORITE -> demanderModificationPriorite(); // US05
                 case OPTION_RETIRER_ECHEANCE -> demanderRetraitEcheance(); // US08
+                case OPTION_EXPORTER_EXCEL -> demanderExportExcel();
                 case OPTION_QUITTER -> { // US10
                     afficherMessage("Au revoir !");
                     return;
@@ -77,6 +82,7 @@ public class ConsoleUI {
         System.out.println(OPTION_TERMINER_TACHE + ". Terminer une tâche");
         System.out.println(OPTION_MODIFIER_PRIORITE + ". Modifier la priorité");
         System.out.println(OPTION_RETIRER_ECHEANCE + ". Retirer une échéance");
+        System.out.println(OPTION_EXPORTER_EXCEL + ". Exporter les tâches vers Excel");
         System.out.println(OPTION_QUITTER + ". Quitter");
         System.out.println("==============================");
     }
@@ -342,6 +348,54 @@ public class ConsoleUI {
         } catch (IllegalArgumentException e) {
             LOGGER.warn("Saisie de priorite invalide");
             throw e;
+        }
+    }
+
+     // US15 et US16 : exportation Excel.
+    private void demanderExportExcel() {
+
+        System.out.println("\n===== EXPORTATION EXCEL =====");
+        System.out.println("Tapez /annuler pour revenir au menu.");
+
+        System.out.print("Destination du fichier [tasks.xlsx] : ");
+
+        String saisie = scanner.nextLine().trim();
+
+        if (saisie.equalsIgnoreCase("/annuler")) {
+            return;
+        }
+
+        if (saisie.isEmpty()) {
+            saisie = "tasks.xlsx";
+        }
+
+        try {
+
+            Path destination = Path.of(saisie);
+
+            excelExporter.exporter(
+                taskManager.obtenirToutesLesTaches(),
+                destination
+            );
+
+            afficherMessage(
+                "Export Excel effectué avec succès : " + destination
+            );
+
+        } catch (IllegalArgumentException e) {
+
+            LOGGER.warn("Destination ou parametre d'export Excel invalide");
+
+            afficherMessage("Erreur : " + e.getMessage());
+
+        } catch (IOException e) {
+
+            LOGGER.error("Echec de l'export Excel", e);
+
+            afficherMessage(
+                "Erreur : impossible d'exporter les tâches. "
+                + e.getMessage()
+            );
         }
     }
 

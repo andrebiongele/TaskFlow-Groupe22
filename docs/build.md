@@ -252,6 +252,102 @@ Les résultats complémentaires concernant les tâches déjà terminées et les 
 
 L'intégration de SLF4J et Logback améliore la capacité de diagnostic de TaskFlow tout en préservant les comportements vérifiés par les scénarios historiques.
 
-## 13. Conclusion
+## Volets C2 et C3 — Apache POI et analyse des dépendances
 
-La migration Maven standardise la structure du projet et automatise sa construction. Les huit scénarios historiques réussissent après la migration, ce qui confirme la conservation des comportements vérifiés.
+### Objectif
+
+Apache POI a été intégré à TaskFlow pour permettre l'exportation des tâches au format Excel (.xlsx), conformément aux User Stories US15 et US16.
+
+### Dépendances directes
+
+| Bibliothèque | Version | Scope | Responsabilité |
+|---|---|---|---|
+| poi-ooxml | 6.0.0 | compile | Création des fichiers Excel |
+| slf4j-api | 2.0.20 | compile | Interface de journalisation |
+| logback-classic | 1.6.8 | runtime | Implémentation de journalisation |
+| log4j-to-slf4j | 2.26.1 | runtime | Redirection des journaux Log4j |
+
+### Arbre des dépendances
+
+L'arbre suivant a été obtenu avec la commande `./mvnw dependency:tree`.
+
+```text
+ca.inf1763.equipe22:taskflow:jar:1.1.0-SNAPSHOT
++- org.apache.poi:poi-ooxml:jar:6.0.0:compile
+|  +- org.apache.poi:poi:jar:6.0.0:compile
+|  |  +- commons-codec:commons-codec:jar:1.23.0:compile
+|  |  +- org.apache.commons:commons-math3:jar:3.6.1:compile
+|  |  \- com.zaxxer:SparseBitSet:jar:1.3:compile
+|  +- org.apache.poi:poi-ooxml-lite:jar:6.0.0:compile
+|  +- org.apache.xmlbeans:xmlbeans:jar:5.4.1:compile
+|  +- org.apache.commons:commons-compress:jar:1.28.0:compile
+|  |  \- org.apache.commons:commons-lang3:jar:3.18.0:compile
+|  +- commons-io:commons-io:jar:2.22.0:compile
+|  +- com.github.virtuald:curvesapi:jar:1.08:compile
+|  +- org.apache.logging.log4j:log4j-api:jar:2.26.1:compile
+|  \- org.apache.commons:commons-collections4:jar:4.6.0:compile
++- org.apache.logging.log4j:log4j-to-slf4j:jar:2.26.1:runtime
++- org.slf4j:slf4j-api:jar:2.0.20:compile
+\- ch.qos.logback:logback-classic:jar:1.6.8:runtime
+   \- ch.qos.logback:logback-core:jar:1.6.8:runtime
+```
+
+### Dépendances directes et transitives
+
+Une dépendance directe est explicitement déclarée dans le fichier pom.xml. Une dépendance transitive est introduite par une autre bibliothèque.
+
+Le projet possède quatre dépendances directes et treize dépendances transitives, soit dix-sept bibliothèques externes.
+
+Maven résout automatiquement les dépendances transitives. Par exemple, poi-ooxml entraîne notamment l'intégration de XMLBeans, Commons Compress et Commons IO.
+
+### Portées Maven
+
+Le scope compile indique qu'une bibliothèque est disponible pendant la compilation et l'exécution.
+
+Le scope runtime indique qu'une bibliothèque est nécessaire pendant l'exécution, mais pas pour compiler directement le code source de TaskFlow.
+
+### Compatibilité entre Log4j et SLF4J
+
+Apache POI utilise l'API Log4j. TaskFlow utilise SLF4J et Logback.
+
+Afin d'éviter l'introduction d'une seconde implémentation de journalisation, le projet utilise log4j-to-slf4j. Les événements produits via Log4j sont ainsi redirigés vers SLF4J et traités par Logback.
+
+La version du pont correspond à celle de log4j-api résolue par Maven.
+
+Aucune dépendance log4j-core ni log4j-slf4j2-impl n'est introduite.
+
+### Impact sur la taille du projet
+
+Mesures effectuées avec `ls -lh target/dependency/` et `du -sh target/dependency/`.
+
+| Étape | Taille approximative des dépendances |
+|---|---:|
+| Avant intégration des bibliothèques | 0 Mio |
+| Après intégration de SLF4J et Logback | 1 Mio |
+| Après intégration d'Apache POI | 20 Mio |
+
+Les bibliothèques les plus volumineuses sont poi-ooxml-lite, poi, commons-math3, xmlbeans et poi-ooxml.
+
+Cette augmentation représente le coût de l'intégration d'une bibliothèque capable de produire des classeurs Excel conformes au format OOXML.
+
+La taille définitive du Fat JAR sera mesurée pendant le volet D.
+
+### Architecture de l'exportation
+
+ConsoleUI recueille le chemin de destination et transmet la liste des tâches à ExcelExporter.
+
+ExcelExporter est responsable de la création du classeur, des en-têtes, des cellules et du format des dates.
+
+Le fichier contient cinq colonnes : ID, Titre, Priorité, Échéance et Statut.
+
+Les échéances sont stockées sous forme de véritables dates Excel. Une échéance absente est représentée par une cellule vide.
+
+L'écriture utilise un fichier temporaire avant le déplacement vers la destination finale.
+
+Un fichier existant peut être remplacé. Le dossier de destination doit exister.
+
+L'exportation ne modifie ni les tâches en mémoire ni le fichier de persistance.
+
+### Conclusion
+
+L'intégration d'Apache POI enrichit les fonctionnalités de TaskFlow tout en maintenant la séparation des responsabilités et la cohérence du système de journalisation.
