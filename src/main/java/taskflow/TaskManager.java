@@ -3,9 +3,12 @@ package taskflow;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public class TaskManager {
 
+    private static final Logger LOG = LoggerFactory.getLogger(TaskManager.class);
     // Liste des tâches en mémoire
     private final List<Task> taches = new ArrayList<>();
 
@@ -24,6 +27,7 @@ public class TaskManager {
             }
         }
 
+        LOG.warn("Identifiant de tâche inconnu : {}", id);
         throw new IllegalArgumentException(
             "Aucune tâche avec l'identifiant " + id
         );

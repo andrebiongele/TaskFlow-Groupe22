@@ -7,8 +7,12 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
 import java.util.Scanner;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public class ConsoleUI {
+
+    private static final Logger LOG = LoggerFactory.getLogger(ConsoleUI.class);
 
     private static final int OPTION_QUITTER = 0;
     private static final int OPTION_AJOUTER_TACHE = 1;
@@ -40,7 +44,7 @@ public class ConsoleUI {
             afficherMenu();
             int choix = demanderChoix();
 
-              switch (choix) {
+            switch (choix) {
                 case OPTION_AJOUTER_TACHE -> demanderInformationsTache(); // US01
                 case OPTION_AJOUTER_OU_MODIFIER_ECHEANCE -> demanderEcheance(); // US06, US07
                 case OPTION_SAUVEGARDER_TACHES -> sauvegarderTaches(); // US09, US14
@@ -49,28 +53,32 @@ public class ConsoleUI {
                 case OPTION_MODIFIER_PRIORITE -> demanderModificationPriorite(); // US05
                 case OPTION_RETIRER_ECHEANCE -> demanderRetraitEcheance(); // US08
                 case OPTION_QUITTER -> { // US10
+                    LOG.info("Arrêt de l'application TaskFlow");
                     afficherMessage("Au revoir !");
                     return;
                 }
-                default -> afficherMessage("Erreur : option invalide.");
+                default -> {
+                    LOG.warn("Option de menu invalide saisie");
+                    afficherMessage("Erreur : option invalide.");
+                }
             }
         }
     }
 
     private void afficherMenu() {
-    System.out.println("\n========== TASKFLOW ==========");
-    System.out.println(OPTION_AJOUTER_TACHE + ". Ajouter une tâche");
-    System.out.println(OPTION_AJOUTER_OU_MODIFIER_ECHEANCE + ". Ajouter ou modifier une échéance");
-    if (fileManager != null) {
-        System.out.println(OPTION_SAUVEGARDER_TACHES + ". Sauvegarder les tâches");
+        System.out.println("\n========== TASKFLOW ==========");
+        System.out.println(OPTION_AJOUTER_TACHE + ". Ajouter une tâche");
+        System.out.println(OPTION_AJOUTER_OU_MODIFIER_ECHEANCE + ". Ajouter ou modifier une échéance");
+        if (fileManager != null) {
+            System.out.println(OPTION_SAUVEGARDER_TACHES + ". Sauvegarder les tâches");
+        }
+        System.out.println(OPTION_AFFICHER_TACHES + ". Afficher les tâches");
+        System.out.println(OPTION_TERMINER_TACHE + ". Terminer une tâche");
+        System.out.println(OPTION_MODIFIER_PRIORITE + ". Modifier la priorité");
+        System.out.println(OPTION_RETIRER_ECHEANCE + ". Retirer une échéance");
+        System.out.println(OPTION_QUITTER + ". Quitter");
+        System.out.println("==============================");
     }
-    System.out.println(OPTION_AFFICHER_TACHES + ". Afficher les tâches");
-    System.out.println(OPTION_TERMINER_TACHE + ". Terminer une tâche");
-    System.out.println(OPTION_MODIFIER_PRIORITE + ". Modifier la priorité");
-    System.out.println(OPTION_RETIRER_ECHEANCE + ". Retirer une échéance");
-    System.out.println(OPTION_QUITTER + ". Quitter");
-    System.out.println("==============================");
-}
 
     private int demanderChoix() {
         System.out.print("Votre choix : ");
@@ -94,6 +102,7 @@ public class ConsoleUI {
                 return;
             }
             if (titre.isBlank()) {
+                LOG.warn("Saisie invalide refusée : titre vide");
                 afficherMessage("Erreur : le titre est obligatoire.");
                 continue;
             }
@@ -110,6 +119,7 @@ public class ConsoleUI {
                     ? Priorite.NORMALE
                     : convertirPriorite(saisiePriorite);
             } catch (IllegalArgumentException e) {
+                LOG.warn("Saisie invalide refusée : priorité invalide");
                 afficherMessage("Erreur : priorité invalide.");
                 continue;
             }
@@ -125,6 +135,7 @@ public class ConsoleUI {
             try {
                 echeance = convertirEcheanceFacultative(saisieDate);
             } catch (DateTimeParseException e) {
+                LOG.warn("Saisie invalide refusée : format d'échéance invalide");
                 afficherMessage("Erreur : date invalide.");
                 continue;
             }
@@ -133,6 +144,7 @@ public class ConsoleUI {
                 creerTacheEtConfirmer(titre, priorite, echeance);
                 return;
             } catch (IllegalArgumentException e) {
+                LOG.warn("Création de tâche refusée : {}", e.getMessage());
                 afficherMessage("Erreur : " + e.getMessage());
             }
         }
@@ -154,6 +166,7 @@ public class ConsoleUI {
             try {
                 id = Integer.parseInt(saisieId);
             } catch (NumberFormatException e) {
+                LOG.warn("Saisie invalide refusée : identifiant non numérique");
                 afficherMessage("Erreur : l'identifiant doit être un entier.");
                 continue;
             }
@@ -170,8 +183,10 @@ public class ConsoleUI {
                 afficherMessage("Échéance enregistrée avec succès pour la tâche #" + id);
                 return;
             } catch (DateTimeParseException e) {
+                LOG.warn("Saisie invalide refusée : format d'échéance invalide pour la tâche #{}", id);
                 afficherMessage("Erreur : date invalide. Format attendu : AAAA-MM-JJ.");
             } catch (IllegalArgumentException e) {
+                LOG.warn("Modification d'échéance refusée pour la tâche #{} : {}", id, e.getMessage());
                 afficherMessage("Erreur : " + e.getMessage());
             }
         }
@@ -180,14 +195,18 @@ public class ConsoleUI {
     // US09 et US14 : sauvegarde explicite et signalement des échecs.
     public void sauvegarderTaches() {
         if (fileManager == null) {
+            LOG.warn("Sauvegarde impossible : gestionnaire de fichiers non configuré");
             afficherMessage("Erreur : gestionnaire de fichiers non configuré.");
             return;
         }
 
         try {
-            fileManager.sauvegarder(taskManager.obtenirToutesLesTaches());
+            List<Task> taches = taskManager.obtenirToutesLesTaches();
+            fileManager.sauvegarder(taches);
+            LOG.info("Sauvegarde réussie ({} tâche(s))", taches.size());
             afficherMessage("Sauvegarde effectuée avec succès.");
         } catch (IOException e) {
+            LOG.error("Échec de la sauvegarde des tâches", e);
             afficherMessage("Erreur : impossible de sauvegarder les tâches. "
                 + e.getMessage());
         }
@@ -230,8 +249,10 @@ public class ConsoleUI {
                 afficherMessage("Tâche #" + id + " terminée avec succès.");
                 return;
             } catch (NumberFormatException e) {
+                LOG.warn("Saisie invalide refusée : identifiant non numérique");
                 afficherMessage("Erreur : l'identifiant doit être un entier.");
             } catch (IllegalArgumentException | IllegalStateException e) {
+                LOG.warn("Terminaison de tâche refusée : {}", e.getMessage());
                 afficherMessage("Erreur : " + e.getMessage());
             }
         }
@@ -251,6 +272,7 @@ public class ConsoleUI {
             try {
                 id = Integer.parseInt(saisieId);
             } catch (NumberFormatException e) {
+                LOG.warn("Saisie invalide refusée : identifiant non numérique");
                 afficherMessage("Erreur : l'identifiant doit être un entier.");
                 continue;
             }
@@ -268,6 +290,7 @@ public class ConsoleUI {
                 afficherMessage("Priorité de la tâche #" + id + " modifiée avec succès.");
                 return;
             } catch (IllegalArgumentException e) {
+                LOG.warn("Modification de priorité refusée pour la tâche #{} : {}", id, e.getMessage());
                 afficherMessage("Erreur : identifiant ou priorité invalide. "
                     + e.getMessage());
             }
@@ -290,8 +313,10 @@ public class ConsoleUI {
                 afficherMessage("Échéance retirée pour la tâche #" + id + ".");
                 return;
             } catch (NumberFormatException e) {
+                LOG.warn("Saisie invalide refusée : identifiant non numérique");
                 afficherMessage("Erreur : l'identifiant doit être un entier.");
             } catch (IllegalArgumentException e) {
+                LOG.warn("Retrait d'échéance refusé : {}", e.getMessage());
                 afficherMessage("Erreur : " + e.getMessage());
             }
         }
@@ -317,10 +342,10 @@ public class ConsoleUI {
     }
 
     private Priorite convertirPriorite(String saisie) {
-    return Priorite.valueOf(
-        saisie.toUpperCase(Locale.ROOT)
-              .replace('É', 'E')
-    );
+        return Priorite.valueOf(
+            saisie.toUpperCase(Locale.ROOT)
+                  .replace('É', 'E')
+        );
     }
 
     private void afficherMessage(String message) {
