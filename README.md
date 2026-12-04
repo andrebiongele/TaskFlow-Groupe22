@@ -87,8 +87,14 @@ Maven Wrapper est fourni avec le projet.
 Depuis la racine du projet :
 
 ```bash
-java -cp target/taskflow-1.1.0-SNAPSHOT.jar taskflow.Main
+java -cp "target/taskflow-1.1.0-SNAPSHOT.jar:target/dependency/*" taskflow.Main
 ```
+Pour Windows : 
+
+```bash
+java -cp "target/taskflow-1.1.0-SNAPSHOT.jar;target/dependency/*" taskflow.Main
+```
+
 
 ## Vérification de non-régression
 

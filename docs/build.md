@@ -145,11 +145,112 @@ Cette vérification confirme la reconstruction depuis un clone propre sur la mac
 | `96520cb` | Configuration de Maven et Maven Wrapper pour Java 21 |
 | À compléter | Intégration de Maven Wrapper au filet de sécurité |
 
-## 12. Gestion des dépendances externes — Volet C
+## 12. Volet C1 — Intégration de la journalisation
 
-À ce stade, aucune dépendance applicative externe n'est déclarée.
+### Objectif
 
-Cette section sera complétée lors de l'intégration de SLF4J, Logback et Apache POI, avec une analyse des dépendances directes, transitives, de leurs scopes et de leur impact sur la taille de l'artefact.
+L'objectif est d'introduire une journalisation technique permettant de suivre l'exécution de TaskFlow, de détecter les anomalies et de faciliter le diagnostic des erreurs, sans modifier les sorties destinées à l'utilisateur.
+
+### Dépendances Maven
+
+| Dépendance | Version | Type | Scope |
+|---|---|---|---|
+| slf4j-api | 2.0.20 | Directe | compile |
+| logback-classic | 1.6.8 | Directe | runtime |
+| logback-core | 1.6.8 | Transitive | runtime |
+
+SLF4J fournit une interface de journalisation indépendante de son implémentation. Logback fournit l'implémentation utilisée lors de l'exécution.
+
+La dépendance logback-core est automatiquement récupérée par Maven.
+
+### Arbre des dépendances
+
+Commande utilisée :
+
+```bash
+./mvnw dependency:tree
+```
+
+Résultat obtenu :
+
+```text
+ca.inf1763.equipe22:taskflow:jar:1.1.0-SNAPSHOT
++- org.slf4j:slf4j-api:jar:2.0.20:compile
+\- ch.qos.logback:logback-classic:jar:1.6.8:runtime
+   \- ch.qos.logback:logback-core:jar:1.6.8:runtime
+```
+
+SLF4J est également une dépendance de Logback Classic, mais Maven retient ici la version déclarée directement dans notre projet.
+
+### Impact sur la taille
+
+| Bibliothèque | Taille approximative |
+|---|---:|
+| SLF4J API | 69 Kio |
+| Logback Classic | 304 Kio |
+| Logback Core | 639 Kio |
+| Total | 1 012 Kio |
+
+Ces mesures correspondent aux bibliothèques séparées présentes dans target/dependency/. La taille du Fat JAR sera mesurée lors du volet D.
+
+### Configuration
+
+Le fichier src/main/resources/logback.xml définit :
+
+- Un FileAppender.
+- Le fichier de destination logs/taskflow.log.
+- Un encodage UTF-8.
+- Le niveau minimal INFO.
+- Un format contenant la date, l'heure, le niveau, la classe et le message.
+- La conservation des journaux précédents.
+
+Aucun ConsoleAppender n'est configuré afin de préserver les sorties de la console.
+
+### Répartition des responsabilités
+
+| Classe | Événements journalisés |
+|---|---|
+| Main | Démarrage, arrêt, nombre de tâches chargées et échec du chargement |
+| FileManager | Sauvegardes réussies |
+| TaskManager | Identifiants inconnus et anomalies métier |
+| ConsoleUI | Erreurs de saisie et échecs de sauvegarde |
+
+Chaque classe instrumentée possède son propre logger.
+
+La journalisation utilise des messages paramétrés lorsque des valeurs doivent être intégrées.
+
+Les titres des tâches ne sont pas volontairement enregistrés dans les messages techniques. Les traces d'exception peuvent toutefois contenir des informations issues des données invalides.
+
+### Gestion du classpath
+
+Le plugin maven-dependency-plugin, version 3.9.0, copie les dépendances nécessaires à l'exécution dans target/dependency/.
+
+La commande de lancement devient, sous macOS et Linux :
+
+```bash
+java -cp "target/taskflow-1.1.0-SNAPSHOT.jar:target/dependency/*" taskflow.Main
+```
+
+Sous Windows natif, le séparateur du classpath est le point-virgule.
+
+Le script verification/rejouer.sh a également été adapté pour prendre en compte ces bibliothèques.
+
+### Vérifications réalisées
+
+- Construction Maven réussie.
+- Huit scénarios historiques réussis.
+- Aucun scénario historique échoué.
+- Création effective du fichier de journalisation.
+- Vérification des journaux INFO, WARN et ERROR.
+- Vérification du chargement de données invalides.
+- Comparaison de la sortie du scénario de sauvegarde : aucune différence.
+- Comparaison des propriétés sauvegardées avec les données historiques normalisées : aucune différence.
+
+Les résultats complémentaires concernant les tâches déjà terminées et les échecs de sauvegarde seront ajoutés après confirmation.
+
+### Conclusion
+
+L'intégration de SLF4J et Logback améliore la capacité de diagnostic de TaskFlow tout en préservant les comportements vérifiés par les scénarios historiques.
 
 ## 13. Conclusion
 

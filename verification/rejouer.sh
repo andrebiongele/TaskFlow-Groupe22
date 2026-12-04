@@ -48,7 +48,7 @@ do
     # 5. Exécuter et comparer avec la référence
     if (
         cd "$dossier"
-        java -cp "$jar" taskflow.Main \
+        java -cp "$jar:$projet/target/dependency/*" taskflow.Main \
             < "$scenario" > sortie.txt 2>&1
     ) && diff -u \
         "$projet/verification/references/$nom" \
