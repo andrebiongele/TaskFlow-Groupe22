@@ -252,7 +252,7 @@ Les résultats complémentaires concernant les tâches déjà terminées et les 
 
 L'intégration de SLF4J et Logback améliore la capacité de diagnostic de TaskFlow tout en préservant les comportements vérifiés par les scénarios historiques.
 
-## Volets C2 et C3 — Apache POI et analyse des dépendances
+## 13. Volets C2 et C3 — Apache POI et analyse des dépendances
 
 ### Objectif
 
@@ -351,3 +351,82 @@ L'exportation ne modifie ni les tâches en mémoire ni le fichier de persistance
 ### Conclusion
 
 L'intégration d'Apache POI enrichit les fonctionnalités de TaskFlow tout en maintenant la séparation des responsabilités et la cohérence du système de journalisation.
+
+## 14. Volet D — Packaging et distribution
+
+### Objectif
+
+Produire un fichier JAR autonome contenant le code de TaskFlow ainsi que l'ensemble des dépendances nécessaires à son exécution.
+
+### Maven Shade Plugin
+
+Le projet utilise maven-shade-plugin, version 3.6.2.
+
+Le plugin intervient pendant la phase package du cycle de vie Maven.
+
+Il rassemble les classes de TaskFlow et les dépendances externes dans une archive unique.
+
+La configuration permet notamment :
+
+- De déclarer taskflow.Main comme classe principale.
+- De fusionner les déclarations de services nécessaires aux bibliothèques.
+- De fusionner les notices Apache.
+- De préserver les ressources Multi-Release.
+- D'exclure les anciennes signatures cryptographiques invalidées par l'assemblage.
+- De conserver toutes les classes nécessaires au fonctionnement des bibliothèques.
+
+### Construction
+
+Depuis la racine du projet :
+
+```bash
+./mvnw clean package
+```
+
+### Artefacts obtenus
+
+| Fichier | Taille approximative |
+|---|---:|
+| original-taskflow-1.1.0.jar | 24 Kio |
+| taskflow-1.1.0.jar | 20 Mio |
+
+Le premier fichier contient principalement les classes et ressources propres à TaskFlow.
+
+Le second est le Fat JAR destiné à la distribution. Il intègre les dépendances nécessaires, notamment Apache POI, SLF4J et Logback.
+
+### Exécution autonome
+
+```bash
+java -jar taskflow-1.1.0.jar
+```
+
+L'exécution nécessite Java 21 ou une version compatible, mais ne nécessite ni Maven, ni les sources du projet, ni les bibliothèques séparées.
+
+### Gestion des données
+
+Les chemins sont relatifs au répertoire de travail depuis lequel l'application est exécutée :
+
+- data/tasks.properties : fichier de persistance.
+- logs/taskflow.log : journal technique.
+- tasks.xlsx : destination Excel par défaut.
+
+### Validation
+
+Le Fat JAR a été testé dans un environnement temporaire indépendant.
+
+Les vérifications ont confirmé :
+
+- Le démarrage autonome.
+- La sauvegarde et le rechargement des tâches.
+- L'affichage des tâches restaurées.
+- L'exportation Excel.
+- La gestion des destinations invalides.
+- La journalisation des opérations.
+- La génération d'un classeur vide.
+- La conformité du contenu des classeurs générés.
+
+Les scripts de vérification utilisent désormais directement le Fat JAR.
+
+### Version finale
+
+La version Maven du projet est 1.1.0. L'artefact destiné à la publication est target/taskflow-1.1.0.jar.
