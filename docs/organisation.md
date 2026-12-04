@@ -113,4 +113,54 @@ Un récit passe à **Terminé** seulement si :
 - Responsable de la préparation : A ; les autres membres pourront rejouer les scénarios sur leurs branches.
 - Issue et PR : ajouter les liens réels après création/fusion ; ne pas inventer de numéros.
 - Décision d'équipe proposée : rejouer les huit scénarios après chaque petit pas et avant chaque PR de refactoring ; séparer les corrections fonctionnelles des refactorings.
-- Suite : diagnostic collectif (six odeurs, quatre types minimum), répartition des refactorings, migration Maven et nouvelles fonctionnalités.
+
+## Mini-projet 2 — Maintenance, évolution et distribution
+
+### Objectifs
+
+Le mini-projet 2 poursuit le développement de TaskFlow en améliorant la qualité du code, la reproductibilité de la construction, l'observabilité et la distribution de l'application.
+
+### Organisation des travaux
+
+| Volet | Travail réalisé |
+|---|---|
+| A | Filet de sécurité et six refactorings |
+| B | Migration vers Maven et intégration de Maven Wrapper |
+| C1 | Intégration de SLF4J et Logback |
+| C2 | Exportation Excel avec Apache POI |
+| C3 | Analyse des dépendances et de leur impact |
+| D | Construction d'un Fat JAR et préparation de la livraison |
+
+### Organisation Git
+
+Les travaux ont été organisés en branches dédiées, avec des commits progressifs et des Pull Requests.
+
+Les références historiques de la version v1.0.0 ont été conservées afin de vérifier l'absence de régressions lors des transformations.
+
+Les modifications fonctionnelles, notamment l'exportation Excel, ont été distinguées des refactorings.
+
+### Extension du backlog
+
+| User Story | Fonctionnalité | Responsable de l'implémentation |
+|---|---|---|
+| US15 | Exporter les tâches vers Excel | André Mataka Biongele |
+| US16 | Choisir la destination et gérer les erreurs d'exportation | André Mataka Biongele |
+
+Les nouvelles fonctionnalités ont été accompagnées de critères d'acceptation et de tests reproductibles.
+
+### Décisions techniques du MP2
+
+- Maven Wrapper pour garantir la reproductibilité de la construction.
+- Java 21 comme version cible.
+- SLF4J et Logback pour la journalisation technique.
+- Apache POI pour la génération des fichiers Excel.
+- Adaptateur Log4j vers SLF4J pour unifier la journalisation.
+- Maven Shade pour produire une archive exécutable autonome.
+- Conservation du format de persistance de la version initiale.
+- Séparation des responsabilités entre ConsoleUI, TaskManager, FileManager, TaskPropertiesCodec et ExcelExporter.
+
+### Résultat technique
+
+La version 1.1.0 dispose d'un Fat JAR d'environ 20 Mio, exécutable sans Maven ni bibliothèques séparées.
+
+Les travaux de maintenance et d'évolution ont permis de conserver les fonctionnalités historiques tout en introduisant de nouvelles capacités d'exportation et de diagnostic.
