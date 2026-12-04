@@ -1,5 +1,8 @@
 package taskflow;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 import java.io.IOException;
 import java.io.Reader;
 import java.io.Writer;
@@ -15,6 +18,9 @@ import java.util.Objects;
 import java.util.Properties;
 
 public class FileManager {
+
+    private static final Logger LOGGER =
+        LoggerFactory.getLogger(FileManager.class);
 
     private final Path chemin;
     private final TaskPropertiesCodec codec;
@@ -55,6 +61,10 @@ public class FileManager {
         } finally {
             Files.deleteIfExists(temporaire);
         }
+
+        LOGGER.info("Sauvegarde reussie : {} tache(s)",
+                taches.size());
+
     }
 
     // US12 : fichier absent -> liste vide.

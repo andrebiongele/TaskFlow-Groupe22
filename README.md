@@ -87,8 +87,14 @@ Maven Wrapper est fourni avec le projet.
 Depuis la racine du projet :
 
 ```bash
-java -cp target/taskflow-1.1.0-SNAPSHOT.jar taskflow.Main
+java -cp "target/taskflow-1.1.0-SNAPSHOT.jar:target/dependency/*" taskflow.Main
 ```
+Pour Windows : 
+
+```bash
+java -cp "target/taskflow-1.1.0-SNAPSHOT.jar;target/dependency/*" taskflow.Main
+```
+
 
 ## Vérification de non-régression
 
@@ -185,7 +191,24 @@ Les indices vont de `1` à `task.count`. Une échéance absente correspond à un
 
 Pour rejouer les scénarios de première utilisation, **déplacer ou sauvegarder une copie** de `data/tasks.properties` avant de le retirer temporairement. Ne pas détruire une sauvegarde utile.
 
-## 7. Organisation du projet
+## 7. Exportation Excel
+
+TaskFlow permet d'exporter toutes les tâches présentes en mémoire vers un fichier Excel.
+
+1. Sélectionner l'option 8 du menu.
+2. Indiquer le chemin d'un fichier portant l'extension .xlsx.
+3. Appuyer sur Entrée sans saisir de chemin pour utiliser tasks.xlsx.
+4. Saisir /annuler pour annuler l'opération.
+
+Le classeur contient les colonnes ID, Titre, Priorité, Échéance et Statut.
+
+Le dossier de destination doit exister. Si le fichier existe déjà, il peut être remplacé.
+
+Les erreurs techniques sont enregistrées dans logs/taskflow.log.
+
+L'exportation est indépendante de la sauvegarde des tâches.
+
+## 8. Organisation du projet
 
 ```text
 TaskFlow-Groupe22/
@@ -209,13 +232,13 @@ TaskFlow-Groupe22/
 
 Le dossier `out/` est produit localement lors de la compilation et n'est pas un fichier source.
 
-## 8. Vérifications et collaboration
+## 9. Vérifications et collaboration
 
 - Procédure de vérification manuelle : [`docs/verification.md`](docs/verification.md).
 - Organisation agile, répartition, itérations et décisions : [`docs/organisation.md`](docs/organisation.md).
 - Architecture, responsabilités et persistance : [`docs/architecture.md`](docs/architecture.md).
 - Gestion du travail : Issues, branches de fonctionnalité, pull requests et revue par un autre membre avant fusion dans `main`.
 
-## 9. Remise
+## 10. Remise
 
 La remise comprend l'URL GitHub, le **hash du commit final** et l'archive `TaskFlow_MP1_Equipe22.zip`. L'archive et le dépôt doivent correspondre au même état du code. Ajouter les données **fictives** nécessaires à la démonstration; ne pas inclure de secrets ou de données personnelles.

@@ -1,5 +1,7 @@
 package taskflow;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import java.io.IOException;
 import java.nio.file.Path;
 import java.util.List;
@@ -8,11 +10,11 @@ import org.slf4j.LoggerFactory;
 
 public class Main {
 
-    private static final Logger LOG = LoggerFactory.getLogger(Main.class);
-
+    private static final Logger LOGGER =
+        LoggerFactory.getLogger(Main.class);
     public static void main(String[] args) {
 
-        LOG.info("Démarrage de l'application TaskFlow");
+        LOGGER.info("Demarrage de TaskFlow");
 
         TaskManager taskManager = new TaskManager();
 
@@ -25,8 +27,10 @@ public class Main {
             List<Task> tachesChargees = fileManager.charger();
 
             taskManager.chargerTaches(tachesChargees);
+            LOGGER.info("{} tache(s) chargee(s) avec succes",
+                    tachesChargees.size());
 
-            LOG.info("{} tâche(s) chargée(s)", tachesChargees.size());
+            LOGGER.info("{} tâche(s) chargée(s)", tachesChargees.size());
 
             System.out.println(
                 tachesChargees.size()
@@ -35,13 +39,14 @@ public class Main {
 
         } catch (IOException | IllegalArgumentException e) {
 
-            LOG.error("Fichier de données illisible ou mal formé au démarrage", e);
+            LOGGER.error("Echec du chargement initial des taches", e);
 
             System.err.println(
                 "Erreur au démarrage : " + e.getMessage()
             );
 
             // Ne pas démarrer si les données sont invalides
+            LOGGER.info("Arret de TaskFlow apres echec du demarrage");
             return;
         }
 
@@ -52,5 +57,6 @@ public class Main {
         );
 
         consoleUI.demarrer();
+        LOGGER.info("Arret normal de TaskFlow");
     }
 }

@@ -1,5 +1,8 @@
 package taskflow;
 
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
@@ -8,7 +11,9 @@ import org.slf4j.LoggerFactory;
 
 public class TaskManager {
 
-    private static final Logger LOG = LoggerFactory.getLogger(TaskManager.class);
+    private static final Logger LOGGER =
+        LoggerFactory.getLogger(TaskManager.class);
+
     // Liste des tâches en mémoire
     private final List<Task> taches = new ArrayList<>();
 
@@ -27,12 +32,12 @@ public class TaskManager {
             }
         }
 
-        LOG.warn("Identifiant de tâche inconnu : {}", id);
+        LOGGER.warn("Identifiant de tache inconnu : {}", id);
+
         throw new IllegalArgumentException(
             "Aucune tâche avec l'identifiant " + id
         );
     }
-
     // ==========================================
     // US01 - AJOUTER UNE TÂCHE (A)
     // ==========================================
@@ -74,8 +79,15 @@ public class TaskManager {
 
         Task t = trouverTache(id);
 
-        // La classe Task gère le changement de statut
-        // et le cas où la tâche est déjà terminée.
+        if (t.getStatus() == Status.TERMINEE) {
+            LOGGER.warn(
+                "Tentative de terminer une tache deja terminee : {}",
+                id
+            );
+        }
+
+        // La classe Task reste responsable du changement
+        // de statut et de la validation.
         t.terminer();
     }
 
@@ -86,6 +98,12 @@ public class TaskManager {
     public void modifierPriorite(int id, Priorite priorite) {
 
         if (priorite == null) {
+
+            LOGGER.warn(
+                "Tentative de definir une priorite nulle : {}",
+                id
+            );
+
             throw new IllegalArgumentException(
                 "Erreur : la priorité ne peut pas être nulle."
             );
@@ -104,6 +122,12 @@ public class TaskManager {
     public void definirEcheance(int id, LocalDate echeance) {
 
         if (echeance == null) {
+
+            LOGGER.warn(
+                "Tentative de definir une echeance nulle : {}",
+                id
+            );
+
             throw new IllegalArgumentException(
                 "Erreur : une échéance est obligatoire."
             );

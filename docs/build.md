@@ -145,29 +145,209 @@ Cette vérification confirme la reconstruction depuis un clone propre sur la mac
 | `96520cb` | Configuration de Maven et Maven Wrapper pour Java 21 |
 | À compléter | Intégration de Maven Wrapper au filet de sécurité |
 
-## 12. Gestion des dépendances externes — Volet C
+## 12. Volet C1 — Intégration de la journalisation
 
-### 12.1 Journalisation (SLF4J et Logback)
+### Objectif
 
-La journalisation applicative repose sur la façade **SLF4J** et l'implémentation **Logback**, compatibles avec Java 21 :
+L'objectif est d'introduire une journalisation technique permettant de suivre l'exécution de TaskFlow, de détecter les anomalies et de faciliter le diagnostic des erreurs, sans modifier les sorties destinées à l'utilisateur.
 
-| Dépendance | Type | Scope | Rôle |
+### Dépendances Maven
+
+| Dépendance | Version | Type | Scope |
 |---|---|---|---|
-| `ch.qos.logback:logback-classic:1.5.16` | Directe | `compile` | Implémentation concrète du moteur de journalisation chargée à l'exécution |
-| `ch.qos.logback:logback-core:1.5.16` | Transitive | `compile` | Noyau de gestion des appenders et encodeurs Logback |
-| `org.slf4j:slf4j-api` | Transitive | `compile` | Façade utilisée dans les classes Java (`Logger` et `LoggerFactory`) pour découpler le code du moteur sous-jacent |
+| slf4j-api | 2.0.20 | Directe | compile |
+| logback-classic | 1.6.8 | Directe | runtime |
+| logback-core | 1.6.8 | Transitive | runtime |
 
-#### Configuration (`src/main/resources/logback.xml`)
+SLF4J fournit une interface de journalisation indépendante de son implémentation. Logback fournit l'implémentation utilisée lors de l'exécution.
 
-- **Destination :** `FileAppender` configuré sur `logs/taskflow.log` en encodage `UTF-8` (mode ajout). Aucun `ConsoleAppender` n'est actif afin de ne pas altérer la sortie standard contrôlée par le filet de sécurité.
-- **Format des entrées :** `%d{yyyy-MM-dd HH:mm:ss.SSS} [%-5level] %logger{36} - %msg%n`.
-- **Niveau racine :** `INFO` (enregistre les événements `INFO`, `WARN` et `ERROR`).
-- **Confidentialité :** seuls les identifiants numériques (`id`) et compteurs de tâches sont journalisés ; aucun titre de tâche ni donnée personnelle n'est enregistré.
+La dépendance logback-core est automatiquement récupérée par Maven.
 
-### 12.2 Export Excel (Apache POI — à compléter)
+### Arbre des dépendances
 
-La dépendance Apache POI (`poi-ooxml`), la passerelle `log4j-to-slf4j` ainsi que l'analyse complète de l'arbre des dépendances et de la taille de l'artefact seront ajoutées lors de l'intégration de l'export Excel.
+Commande utilisée :
 
-## 13. Conclusion
+```bash
+./mvnw dependency:tree
+```
 
-La migration Maven standardise la structure du projet et automatise sa construction. Les huit scénarios historiques réussissent après la migration, ce qui confirme la conservation des comportements vérifiés.
+Résultat obtenu :
+
+```text
+ca.inf1763.equipe22:taskflow:jar:1.1.0-SNAPSHOT
++- org.slf4j:slf4j-api:jar:2.0.20:compile
+\- ch.qos.logback:logback-classic:jar:1.6.8:runtime
+   \- ch.qos.logback:logback-core:jar:1.6.8:runtime
+```
+
+SLF4J est également une dépendance de Logback Classic, mais Maven retient ici la version déclarée directement dans notre projet.
+
+### Impact sur la taille
+
+| Bibliothèque | Taille approximative |
+|---|---:|
+| SLF4J API | 69 Kio |
+| Logback Classic | 304 Kio |
+| Logback Core | 639 Kio |
+| Total | 1 012 Kio |
+
+Ces mesures correspondent aux bibliothèques séparées présentes dans target/dependency/. La taille du Fat JAR sera mesurée lors du volet D.
+
+### Configuration
+
+Le fichier src/main/resources/logback.xml définit :
+
+- Un FileAppender.
+- Le fichier de destination logs/taskflow.log.
+- Un encodage UTF-8.
+- Le niveau minimal INFO.
+- Un format contenant la date, l'heure, le niveau, la classe et le message.
+- La conservation des journaux précédents.
+
+Aucun ConsoleAppender n'est configuré afin de préserver les sorties de la console.
+
+### Répartition des responsabilités
+
+| Classe | Événements journalisés |
+|---|---|
+| Main | Démarrage, arrêt, nombre de tâches chargées et échec du chargement |
+| FileManager | Sauvegardes réussies |
+| TaskManager | Identifiants inconnus et anomalies métier |
+| ConsoleUI | Erreurs de saisie et échecs de sauvegarde |
+
+Chaque classe instrumentée possède son propre logger.
+
+La journalisation utilise des messages paramétrés lorsque des valeurs doivent être intégrées.
+
+Les titres des tâches ne sont pas volontairement enregistrés dans les messages techniques. Les traces d'exception peuvent toutefois contenir des informations issues des données invalides.
+
+### Gestion du classpath
+
+Le plugin maven-dependency-plugin, version 3.9.0, copie les dépendances nécessaires à l'exécution dans target/dependency/.
+
+La commande de lancement devient, sous macOS et Linux :
+
+```bash
+java -cp "target/taskflow-1.1.0-SNAPSHOT.jar:target/dependency/*" taskflow.Main
+```
+
+Sous Windows natif, le séparateur du classpath est le point-virgule.
+
+Le script verification/rejouer.sh a également été adapté pour prendre en compte ces bibliothèques.
+
+### Vérifications réalisées
+
+- Construction Maven réussie.
+- Huit scénarios historiques réussis.
+- Aucun scénario historique échoué.
+- Création effective du fichier de journalisation.
+- Vérification des journaux INFO, WARN et ERROR.
+- Vérification du chargement de données invalides.
+- Comparaison de la sortie du scénario de sauvegarde : aucune différence.
+- Comparaison des propriétés sauvegardées avec les données historiques normalisées : aucune différence.
+
+Les résultats complémentaires concernant les tâches déjà terminées et les échecs de sauvegarde seront ajoutés après confirmation.
+
+### Conclusion
+
+L'intégration de SLF4J et Logback améliore la capacité de diagnostic de TaskFlow tout en préservant les comportements vérifiés par les scénarios historiques.
+
+## Volets C2 et C3 — Apache POI et analyse des dépendances
+
+### Objectif
+
+Apache POI a été intégré à TaskFlow pour permettre l'exportation des tâches au format Excel (.xlsx), conformément aux User Stories US15 et US16.
+
+### Dépendances directes
+
+| Bibliothèque | Version | Scope | Responsabilité |
+|---|---|---|---|
+| poi-ooxml | 6.0.0 | compile | Création des fichiers Excel |
+| slf4j-api | 2.0.20 | compile | Interface de journalisation |
+| logback-classic | 1.6.8 | runtime | Implémentation de journalisation |
+| log4j-to-slf4j | 2.26.1 | runtime | Redirection des journaux Log4j |
+
+### Arbre des dépendances
+
+L'arbre suivant a été obtenu avec la commande `./mvnw dependency:tree`.
+
+```text
+ca.inf1763.equipe22:taskflow:jar:1.1.0-SNAPSHOT
++- org.apache.poi:poi-ooxml:jar:6.0.0:compile
+|  +- org.apache.poi:poi:jar:6.0.0:compile
+|  |  +- commons-codec:commons-codec:jar:1.23.0:compile
+|  |  +- org.apache.commons:commons-math3:jar:3.6.1:compile
+|  |  \- com.zaxxer:SparseBitSet:jar:1.3:compile
+|  +- org.apache.poi:poi-ooxml-lite:jar:6.0.0:compile
+|  +- org.apache.xmlbeans:xmlbeans:jar:5.4.1:compile
+|  +- org.apache.commons:commons-compress:jar:1.28.0:compile
+|  |  \- org.apache.commons:commons-lang3:jar:3.18.0:compile
+|  +- commons-io:commons-io:jar:2.22.0:compile
+|  +- com.github.virtuald:curvesapi:jar:1.08:compile
+|  +- org.apache.logging.log4j:log4j-api:jar:2.26.1:compile
+|  \- org.apache.commons:commons-collections4:jar:4.6.0:compile
++- org.apache.logging.log4j:log4j-to-slf4j:jar:2.26.1:runtime
++- org.slf4j:slf4j-api:jar:2.0.20:compile
+\- ch.qos.logback:logback-classic:jar:1.6.8:runtime
+   \- ch.qos.logback:logback-core:jar:1.6.8:runtime
+```
+
+### Dépendances directes et transitives
+
+Une dépendance directe est explicitement déclarée dans le fichier pom.xml. Une dépendance transitive est introduite par une autre bibliothèque.
+
+Le projet possède quatre dépendances directes et treize dépendances transitives, soit dix-sept bibliothèques externes.
+
+Maven résout automatiquement les dépendances transitives. Par exemple, poi-ooxml entraîne notamment l'intégration de XMLBeans, Commons Compress et Commons IO.
+
+### Portées Maven
+
+Le scope compile indique qu'une bibliothèque est disponible pendant la compilation et l'exécution.
+
+Le scope runtime indique qu'une bibliothèque est nécessaire pendant l'exécution, mais pas pour compiler directement le code source de TaskFlow.
+
+### Compatibilité entre Log4j et SLF4J
+
+Apache POI utilise l'API Log4j. TaskFlow utilise SLF4J et Logback.
+
+Afin d'éviter l'introduction d'une seconde implémentation de journalisation, le projet utilise log4j-to-slf4j. Les événements produits via Log4j sont ainsi redirigés vers SLF4J et traités par Logback.
+
+La version du pont correspond à celle de log4j-api résolue par Maven.
+
+Aucune dépendance log4j-core ni log4j-slf4j2-impl n'est introduite.
+
+### Impact sur la taille du projet
+
+Mesures effectuées avec `ls -lh target/dependency/` et `du -sh target/dependency/`.
+
+| Étape | Taille approximative des dépendances |
+|---|---:|
+| Avant intégration des bibliothèques | 0 Mio |
+| Après intégration de SLF4J et Logback | 1 Mio |
+| Après intégration d'Apache POI | 20 Mio |
+
+Les bibliothèques les plus volumineuses sont poi-ooxml-lite, poi, commons-math3, xmlbeans et poi-ooxml.
+
+Cette augmentation représente le coût de l'intégration d'une bibliothèque capable de produire des classeurs Excel conformes au format OOXML.
+
+La taille définitive du Fat JAR sera mesurée pendant le volet D.
+
+### Architecture de l'exportation
+
+ConsoleUI recueille le chemin de destination et transmet la liste des tâches à ExcelExporter.
+
+ExcelExporter est responsable de la création du classeur, des en-têtes, des cellules et du format des dates.
+
+Le fichier contient cinq colonnes : ID, Titre, Priorité, Échéance et Statut.
+
+Les échéances sont stockées sous forme de véritables dates Excel. Une échéance absente est représentée par une cellule vide.
+
+L'écriture utilise un fichier temporaire avant le déplacement vers la destination finale.
+
+Un fichier existant peut être remplacé. Le dossier de destination doit exister.
+
+L'exportation ne modifie ni les tâches en mémoire ni le fichier de persistance.
+
+### Conclusion
+
+L'intégration d'Apache POI enrichit les fonctionnalités de TaskFlow tout en maintenant la séparation des responsabilités et la cohérence du système de journalisation.
