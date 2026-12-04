@@ -1,10 +1,9 @@
 package taskflow;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import java.io.IOException;
 import java.nio.file.Path;
 import java.util.List;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -30,7 +29,6 @@ public class Main {
             LOGGER.info("{} tache(s) chargee(s) avec succes",
                     tachesChargees.size());
 
-            LOGGER.info("{} tâche(s) chargée(s)", tachesChargees.size());
 
             System.out.println(
                 tachesChargees.size()

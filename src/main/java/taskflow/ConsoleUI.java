@@ -1,17 +1,14 @@
 package taskflow;
 
-import java.nio.file.Path;
-
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-
 import java.io.IOException;
+import java.nio.file.Path;
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
 import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
 import java.util.Scanner;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -62,7 +59,6 @@ public class ConsoleUI {
                 case OPTION_RETIRER_ECHEANCE -> demanderRetraitEcheance(); // US08
                 case OPTION_EXPORTER_EXCEL -> demanderExportExcel();
                 case OPTION_QUITTER -> { // US10
-                    LOGGER.info("Arrêt de l'application TaskFlow");
                     afficherMessage("Au revoir !");
                     return;
                 }
@@ -129,7 +125,6 @@ public class ConsoleUI {
                     ? Priorite.NORMALE
                     : convertirPriorite(saisiePriorite);
             } catch (IllegalArgumentException e) {
-                LOGGER.warn("Saisie invalide refusée : priorité invalide");
                 afficherMessage("Erreur : priorité invalide.");
                 continue;
             }
@@ -195,7 +190,6 @@ public class ConsoleUI {
                 LOGGER.warn("Date invalide lors de la modification d'une echeance");
                 afficherMessage("Erreur : date invalide. Format attendu : AAAA-MM-JJ.");
             } catch (IllegalArgumentException e) {
-                LOGGER.warn("Modification d'échéance refusée pour la tâche #{} : {}", id, e.getMessage());
                 afficherMessage("Erreur : " + e.getMessage());
             }
         }
@@ -212,7 +206,6 @@ public class ConsoleUI {
         try {
             List<Task> taches = taskManager.obtenirToutesLesTaches();
             fileManager.sauvegarder(taches);
-            LOGGER.info("Sauvegarde réussie ({} tâche(s))", taches.size());
             afficherMessage("Sauvegarde effectuée avec succès.");
         } catch (IOException e) {
             LOGGER.error("Echec de sauvegarde des taches", e);
@@ -261,7 +254,6 @@ public class ConsoleUI {
                 LOGGER.warn("Saisie d'un identifiant non numerique");
                 afficherMessage("Erreur : l'identifiant doit être un entier.");
             } catch (IllegalArgumentException | IllegalStateException e) {
-                LOGGER.warn("Terminaison de tâche refusée : {}", e.getMessage());
                 afficherMessage("Erreur : " + e.getMessage());
             }
         }
@@ -299,7 +291,6 @@ public class ConsoleUI {
                 afficherMessage("Priorité de la tâche #" + id + " modifiée avec succès.");
                 return;
             } catch (IllegalArgumentException e) {
-                LOGGER.warn("Modification de priorité refusée pour la tâche #{} : {}", id, e.getMessage());
                 afficherMessage("Erreur : identifiant ou priorité invalide. "
                     + e.getMessage());
             }
@@ -325,7 +316,6 @@ public class ConsoleUI {
                 LOGGER.warn("Saisie d'un identifiant non numerique");
                 afficherMessage("Erreur : l'identifiant doit être un entier.");
             } catch (IllegalArgumentException e) {
-                LOGGER.warn("Retrait d'échéance refusé : {}", e.getMessage());
                 afficherMessage("Erreur : " + e.getMessage());
             }
         }

@@ -1,11 +1,10 @@
 package taskflow;
 
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -78,13 +77,6 @@ public class TaskManager {
     public void terminerTache(int id) {
 
         Task t = trouverTache(id);
-
-        if (t.getStatus() == Status.TERMINEE) {
-            LOGGER.warn(
-                "Tentative de terminer une tache deja terminee : {}",
-                id
-            );
-        }
 
         // La classe Task reste responsable du changement
         // de statut et de la validation.

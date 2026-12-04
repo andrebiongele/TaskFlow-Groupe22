@@ -1,12 +1,13 @@
 package taskflow;
 
 import java.time.LocalDate;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 public class Task {
 
-    private static final Logger LOG = LoggerFactory.getLogger(Task.class);
+    private static final Logger LOGGER = LoggerFactory.getLogger(Task.class);
     private final int id;
     private final String titre;
     private Priorite priorite;
@@ -71,7 +72,7 @@ public class Task {
     //marquer la tache comme "done"
     public void terminer(){
         if(status == Status.TERMINEE){
-            LOG.warn("La tâche #{} est déjà terminée", id);
+            LOGGER.warn("La tâche #{} est déjà terminée", id);
             throw new IllegalArgumentException("Cette tache est deja terminee");
         }
         this.status = Status.TERMINEE;

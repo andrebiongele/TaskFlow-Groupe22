@@ -138,3 +138,17 @@ Depuis la racine du projet :
 Le premier script construit l'application et vérifie les scénarios historiques. Le deuxième vérifie les fonctionnalités d'exportation Excel.
 
 Les tests utilisent des environnements temporaires indépendants afin de ne pas modifier les données réelles de l'utilisateur.
+
+## Vérification de la journalisation (Volet C)
+
+### 1. Exécution des scripts de vérification
+- **`./verification/rejouer.sh`** : exécution des 8 scénarios historiques de non-régression sans altération de la sortie standard (`8/8` réussis, `0` échec).
+- **Script de vérification de la journalisation (`verification/<nom_du_script>.sh`)** : validation de la création de `logs/taskflow.log`, de l'enregistrement des niveaux `INFO`, `WARN` et `ERROR`, et de l'absence de données sensibles (`0` échec).
+
+### 2. Contrôles fonctionnels et confidentialité
+- **Isolation console :** aucun message Logback n'est émis sur `stdout`/`stderr` (`FileAppender` UTF-8 uniquement dans `src/main/resources/logback.xml`).
+- **Niveaux journalisés :**
+  - `INFO` : démarrage, nombre de tâches chargées, sauvegarde réussie, export Excel, arrêt normal.
+  - `WARN` : saisies invalides refusées, identifiant inconnu (`TaskManager`), tentative de terminer une tâche déjà terminée (isolée uniquement dans `Task`).
+  - `ERROR` : fichier `data/tasks.properties` corrompu ou illisible au démarrage, échec de sauvegarde ou d'export Excel.
+- **Confidentialité :** seuls les identifiants (`id`) et compteurs de tâches sont enregistrés dans `logs/taskflow.log` (aucun titre de tâche).
