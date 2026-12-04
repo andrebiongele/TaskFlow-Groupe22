@@ -10,7 +10,7 @@
     <!-- Identité du projet -->
     <groupId>ca.inf1763.equipe22</groupId>
     <artifactId>taskflow</artifactId>
-    <version>1.1.0-SNAPSHOT</version>
+    <version>1.1.0</version>
     <packaging>jar</packaging>
 
     <name>TaskFlow - Groupe 22</name>
