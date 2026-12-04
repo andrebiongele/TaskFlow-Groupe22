@@ -19,7 +19,7 @@ echo "Construction de TaskFlow avec Maven Wrapper..."
     ./mvnw clean package
 )
 
-jar="$projet/target/taskflow-1.1.0-SNAPSHOT.jar"
+jar="$projet/target/taskflow-1.1.0.jar"
 
 # Compteurs
 reussis=0
@@ -61,8 +61,8 @@ do
     if (
         cd "$dossier"
 
-        java -cp "$jar:$projet/target/dependency/*" taskflow.Main \
-            < "$scenario" > sortie.txt 2>&1
+            java -jar "$jar" \
+                < "$scenario" > sortie.txt 2>&1
 
     ) && diff -u \
         "$dossier/reference-mp2.txt" \
