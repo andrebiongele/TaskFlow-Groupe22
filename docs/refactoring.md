@@ -1,110 +1,52 @@
-Refactoring — Mini-projet 2
+# Refactoring — Mini-projet 2
 
-1. Filet de sécurité avant refactoring
+## 1. Filet de sécurité avant refactoring
 
-Objectif et version de référence
+La référence historique est le tag annoté [`v1.0.0`](https://github.com/andrebiongele/TaskFlow-Groupe22/tree/v1.0.0), commit `2afcd22f5c57b7528850f32821b61da6afdd8fbe`, utilisé comme référence du MP1. La préparation du filet de sécurité a été intégrée par la PR [#29](https://github.com/andrebiongele/TaskFlow-Groupe22/pull/29) sur la branche `test/filet-securite`. La correspondance avec le commit réellement remis sur Moodle n'est pas vérifiée dans ce document.
 
-Avant toute modification du code, nous avons construit un filet de sécurité pour vérifier que les refactorings n'altèrent pas le comportement observable de TaskFlow. Le tag annoté v1.0.0, poussé sur GitHub, pointe vers le commit 2afcd22 utilisé comme référence du mini-projet 1. Les scénarios ont été préparés sur la branche test/filet-securite. La correspondance de ce commit avec la remise Moodle doit être conservée/vérifiée par l'équipe.
-
-Organisation des fichiers
-
+```text
 verification/
-├── scenarios/    # Saisies utilisateur : 8 fichiers .txt
-├── references/   # Sorties console produites par v1.0.0
+├── scenarios/    # 8 fichiers de saisies utilisateur
+├── references/   # sorties console historiques de v1.0.0
 ├── donnees/      # tasks-v1.0.0.properties
-└── rejouer.sh    # Compilation, exécution et comparaison
+└── rejouer.sh    # construction, exécution, comparaison
+```
 
-Les saisies sont redirigées vers l'entrée standard avec <. Les sorties standard et d'erreur sont enregistrées avec > ... 2>&1. Les références ne sont pas régénérées lors d'un refactoring.
+Chaque scénario démarre dans un environnement temporaire indépendant, sans fichier `data/tasks.properties`, sauf le scénario 07 qui recharge une copie du fichier historique créé lors du scénario 06. Les saisies sont redirigées avec `<` et les sorties standard et d'erreur avec `> sortie.txt 2>&1`. Le script compare les sorties avec `diff -u` et retourne un code non nul en cas d'échec.
 
-Reproductibilité
+**Historique :** initialement, le script compilait les sources Java directement. Le 25 novembre 2026, le filet de sécurité a donné 8 réussites et 0 échec sur la version de référence. Après la migration Maven, il construit le projet avec `./mvnw clean package` et exécute le Fat JAR `target/taskflow-1.1.0.jar`.
 
-Le script compile les sources Java en UTF-8 dans un dossier temporaire. Chaque scénario est lancé dans un sous-dossier isolé, de sorte que data/tasks.properties est absent au départ, sauf pour le scénario 07. Ce dernier reçoit une copie du fichier verification/donnees/tasks-v1.0.0.properties, réellement produit par la version initiale lors du scénario 06. Les données de travail habituelles ne sont pas modifiées. Les fichiers temporaires sont supprimés à la fin par trap.
+**Évolution volontaire :** l'ajout de l'option 8 (export Excel) change le menu. Le script adapte temporairement les sorties attendues en insérant cette seule ligne ; les fichiers historiques restent inchangés. Les autres différences sont traitées comme des régressions. Le script de rejeu contrôle les sorties console ; le script complémentaire `verification/verifier-export.sh` contrôle notamment la conservation du fichier de données pendant l'export.
 
-Depuis la racine du dépôt, avec Java 21 et Bash :
+```bash
 ./verification/rejouer.sh
-Le script utilise diff -u pour comparer chaque sortie à sa référence. Une exécution Java non réussie ou une différence entraîne un échec du scénario. Le script renvoie 0 si tous les scénarios réussissent, 1 si au moins un échoue. Une erreur de préparation/compilation peut interrompre le script plus tôt.
-
-Résultat initial
-
-Le 25 novembre 2026, l'exécution locale a produit le bilan suivant :
-Scénarios réussis : 8
-Scénarios échoués : 0
-
-Les huit sorties sont donc reproductibles sur la version de départ. Ce résultat constitue la référence initiale, et non la validation de refactorings encore à effectuer. Voir le tableau détaillé dans le document de vérification.
-
-Règle de travail pour la suite
-
-Après chaque petit pas de refactoring, exécuter ./verification/rejouer.sh et vérifier le bilan avant le commit. Chaque PR de refactoring doit préciser « Aucun changement de comportement », les scénarios rejoués et leurs résultats. Si un changement de comportement est nécessaire, le traiter dans une Issue et une PR fix/… séparées et justifier la mise à jour des références. Après ajout d'une fonctionnalité (export Excel), distinguer les différences intentionnelles des régressions ; conserver la référence historique et documenter les adaptations nécessaires.
-
-Le script actuel compare les sorties console, pas le contenu des fichiers de sauvegarde. Le fichier produit au scénario 06 a été contrôlé manuellement. Une comparaison des propriétés (sans le commentaire horodaté ni dépendance à l'ordre des clés) reste à automatiser. Lors de la migration Maven, adapter la compilation et l'exécution du script sans altérer les attentes fonctionnelles.
-
-2. Diagnostic et refactorings 
-Après fusion du filet de sécurité, relever au moins six mauvaises odeurs, appartenant à au moins quatre types, avec les emplacements au commit v1.0.0, leurs conséquences et les corrections prévues. Réaliser les six refactorings et documenter au moins quatre extraits avant/après avec liens vers les PR. Ne pas présenter ces travaux comme déjà réalisés.
-
-## R2 — Centralisation de la conversion des priorités
-
-### Diagnostic
-
-- **Responsable :** Andre Biongele
-- **Type de mauvaise odeur :** Duplicated Code
-- **Classe :** `ConsoleUI.java`
-- **Emplacement dans v1.0.0 :** lignes 102–103 et 260–261.
-- **Technique appliquée :** Extract Method.
-- **Branche :** `refactor/r2-conversion-priorite`
-
-### Problème identifié
-
-La logique de conversion des chaînes de caractères en valeurs de l'énumération Priorite était dupliquée dans les méthodes demanderInformationsTache() et demanderModificationPriorite(). Cette duplication augmentait le risque d'incohérence lors de modifications futures.
-
-### Avant le refactoring
-
-Les deux méthodes effectuaient indépendamment la conversion suivante :
-
-```java
-Priorite.valueOf(saisiePriorite
-    .toUpperCase(Locale.ROOT)
-    .replace('É', 'E'));
+./verification/verifier-export.sh
 ```
 
-### Après le refactoring
+La vérification du 4 décembre 2026, sur le commit `84bc758d9d085f1763eb21be5c32cf6b755a7b23`, a donné **8 scénarios réussis, 0 échec et tous les tests Excel réussis**. Les traces disponibles des étapes intermédiaires sont indiquées ci-dessous ; un résultat final ne remplace pas la preuve d'un rejeu après chaque petit pas.
 
-La logique commune est désormais centralisée dans une méthode privée :
+## 2. Tableau du diagnostic
 
-```java
-private Priorite convertirPriorite(String saisie) {
-    return Priorite.valueOf(
-        saisie.toUpperCase(Locale.ROOT)
-              .replace('É', 'E')
-    );
-}
-```
+Tous les emplacements se rapportent aux sources historiques `src/taskflow/` du tag `v1.0.0`. Six odeurs, cinq types distincts, et les quatre techniques imposées sont représentés.
 
-Les deux méthodes concernées appellent désormais convertirPriorite().
+| ID | Odeur | Fichier, méthode et lignes | Conséquence | Technique | PR |
+|---|---|---|---|---|---|
+| R1 | Long Method | ConsoleUI.java, demanderInformationsTache(), 77–134 | Saisie, validation et création mêlées | Extract Method | [#38](https://github.com/andrebiongele/TaskFlow-Groupe22/pull/38) |
+| R2 | Duplicated Code | ConsoleUI.java, demanderInformationsTache() et demanderModificationPriorite(), 102–103 et 260–261 | Conversion de priorité susceptible de diverger | Extract Method | [#37](https://github.com/andrebiongele/TaskFlow-Groupe22/pull/37) |
+| R3 | Magic Numbers | ConsoleUI.java, demarrer() 34–47 et afficherMenu() 51–64 | Numéro du menu et action susceptibles de diverger | Extract Constant | [#39](https://github.com/andrebiongele/TaskFlow-Groupe22/pull/39) |
+| R4 | Mysterious Name | TaskManager.java, chargerTaches(), 138 et 148 | Confusion sur le prochain identifiant libre | Rename | [#36](https://github.com/andrebiongele/TaskFlow-Groupe22/pull/36) |
+| R5 | Low Cohesion / classe trop chargée | FileManager.java, sauvegarder() 29–70, charger() 74–134, champObligatoire() 136–142 | Conversion et stockage physique couplés | Extract Class | [#44](https://github.com/andrebiongele/TaskFlow-Groupe22/pull/44), [#45](https://github.com/andrebiongele/TaskFlow-Groupe22/pull/45) |
+| R6 | Magic Values | FileManager.java, sauvegarder() 33–44, charger() 91–113 | Clés et structure du format répétées | Extract Constant | [#43](https://github.com/andrebiongele/TaskFlow-Groupe22/pull/43) |
 
-### Bénéfices
+Les références R1–R6 renvoient aux PR intégrées ci-dessus ; les Issues associées peuvent être retrouvées dans [le suivi GitHub](https://github.com/andrebiongele/TaskFlow-Groupe22/issues). Les numéros d'Issues individuels ne sont pas attestés dans les traces utilisées.
 
-- Suppression de la duplication.
-- Respect du principe DRY.
-- Amélioration de la maintenabilité.
-- Centralisation de la règle de conversion.
-- Conservation des règles de validation propres à chaque fonctionnalité.
+## 3. Détail des transformations
 
-### Vérifications de non-régression
+### R1 — Simplification de la méthode de création de tâche
 
-Le script `./verification/rejouer.sh` a été exécuté après les modifications.
+**Pull request intégrée :** [#38](https://github.com/andrebiongele/TaskFlow-Groupe22/pull/38).
 
-- Scénarios réussis : 8.
-- Scénarios échoués : 0.
-- Nombre d'occurrences de Priorite.valueOf() dans ConsoleUI : 1.
-- Nombre d'appels à convertirPriorite() : 2.
-
-### Impact fonctionnel
-
-Aucun changement de comportement observé dans les huit scénarios de référence. La priorité par défaut, les messages d'erreur et les mécanismes d'annulation sont conservés.
-
-## R1 — Simplification de la méthode de création de tâche
-
-### Diagnostic
+#### Diagnostic
 
 - **Responsable :** Andre Biongele
 - **Mauvaise odeur :** Long Method
@@ -114,13 +56,13 @@ Aucun changement de comportement observé dans les huit scénarios de référenc
 - **Technique appliquée :** Extract Method
 - **Branche :** `refactor/r1-extraire-methodes-ajout`
 
-### Problème identifié
+#### Problème identifié
 
 La méthode demanderInformationsTache() regroupait plusieurs opérations : lecture des saisies, validation, conversion de l'échéance, création de la tâche, affichage de la confirmation et gestion des exceptions.
 
 Cette concentration de responsabilités rendait la méthode plus difficile à lire et à maintenir.
 
-### Première transformation — Conversion de l'échéance
+#### Première transformation — Conversion de l'échéance
 
 Avant :
 
@@ -150,7 +92,7 @@ private LocalDate convertirEcheanceFacultative(String saisie) {
 
 La méthode appelante utilise désormais cette méthode tout en conservant la gestion des exceptions.
 
-### Deuxième transformation — Création et confirmation
+#### Deuxième transformation — Création et confirmation
 
 Avant :
 
@@ -177,7 +119,7 @@ private void creerTacheEtConfirmer(
 
 La méthode principale délègue désormais la création et la confirmation à cette méthode spécialisée.
 
-### Bénéfices
+#### Bénéfices
 
 - Réduction de la complexité de la méthode principale.
 - Amélioration de la lisibilité.
@@ -185,7 +127,7 @@ La méthode principale délègue désormais la création et la confirmation à c
 - Utilisation de méthodes aux responsabilités explicites.
 - Conservation du flux de contrôle initial.
 
-### Vérifications de non-régression
+#### Vérifications de non-régression
 
 Le refactoring a été réalisé progressivement, avec une exécution du filet de sécurité après chaque transformation.
 
@@ -196,15 +138,83 @@ Le refactoring a été réalisé progressivement, avec une exécution du filet d
 
 Les sorties de référence sont restées inchangées selon les comparaisons effectuées par le script.
 
-### Impact fonctionnel
+#### Impact fonctionnel
 
 Aucun changement de comportement observé dans les scénarios de référence.
 
 L'ordre des saisies, les messages, les annulations, les exceptions et les instructions de contrôle sont conservés.
 
-## R3 — Remplacer les nombres magiques du menu
+### R2 — Centralisation de la conversion des priorités
 
-### Diagnostic
+**Pull request intégrée :** [#37](https://github.com/andrebiongele/TaskFlow-Groupe22/pull/37).
+
+#### Diagnostic
+
+- **Responsable :** Andre Biongele
+- **Type de mauvaise odeur :** Duplicated Code
+- **Classe :** `ConsoleUI.java`
+- **Emplacement dans v1.0.0 :** lignes 102–103 et 260–261.
+- **Technique appliquée :** Extract Method.
+- **Branche :** `refactor/r2-conversion-priorite`
+
+#### Problème identifié
+
+La logique de conversion des chaînes de caractères en valeurs de l'énumération Priorite était dupliquée dans les méthodes `demanderInformationsTache()` et demanderModificationPriorite(). Cette duplication augmentait le risque d'incohérence lors de modifications futures.
+
+#### Avant le refactoring
+
+Les deux méthodes effectuaient indépendamment la conversion suivante :
+
+```java
+Priorite.valueOf(saisiePriorite
+    .toUpperCase(Locale.ROOT)
+    .replace('É', 'E'));
+```
+
+#### Après le refactoring
+
+La logique commune est désormais centralisée dans une méthode privée :
+
+```java
+private Priorite convertirPriorite(String saisie) {
+    return Priorite.valueOf(
+        saisie.toUpperCase(Locale.ROOT)
+              .replace('É', 'E')
+    );
+}
+```
+
+Les deux méthodes concernées appellent désormais convertirPriorite().
+
+#### Bénéfices
+
+- Suppression de la duplication.
+- Respect du principe DRY.
+- Amélioration de la maintenabilité.
+- Centralisation de la règle de conversion.
+- Conservation des règles de validation propres à chaque fonctionnalité.
+
+#### Vérifications de non-régression
+
+Le script `./verification/rejouer.sh` a été exécuté après les modifications.
+
+- Scénarios réussis : 8.
+- Scénarios échoués : 0.
+- Nombre d'occurrences de Priorite.valueOf() dans ConsoleUI : 1.
+- Nombre d'appels à convertirPriorite() : 2.
+
+#### Impact fonctionnel
+
+Aucun changement de comportement observé dans les huit scénarios de référence. La priorité par défaut, les messages d'erreur et les mécanismes d'annulation sont conservés.
+
+### R3 — Remplacer les nombres magiques du menu
+
+**Pull request intégrée :** [#39](https://github.com/andrebiongele/TaskFlow-Groupe22/pull/39).
+
+#### Diagnostic
+
+- **Contribution :** Yvette ALOEYI (commit `4d782c4`).
+- **Branche :** `refactor/r3-constantes-menu`.
 
 - **Mauvaise odeur** — Nombres magiques.
 - **Emplacement dans `v1.0.0`** — `src/taskflow/ConsoleUI.java`, dans `demarrer()` (lignes 34–47) et `afficherMenu()` (lignes 51–64).
@@ -212,7 +222,7 @@ L'ordre des saisies, les messages, les annulations, les exceptions et les instru
 
 Les numéros du menu étaient écrits deux fois, dans le `switch` qui lance les actions et dans le texte affiché. Si on changeait un numéro à un seul endroit, le choix affiché pouvait ne plus correspondre à la bonne action.
 
-### Avant et après le refactoring
+#### Avant et après le refactoring
 
 **Avant**, le numéro `1` était écrit directement dans les deux méthodes.
 
@@ -238,14 +248,153 @@ System.out.println(OPTION_AJOUTER_TACHE + ". Ajouter une tâche");
 
 On a fait la même chose pour les huit options. Si un numéro doit changer, il suffit maintenant de le modifier à un seul endroit.
 
-### Vérification de non-régression
+#### Vérification de non-régression
 
 On a relancé les scénarios dans Git Bash sur Windows avec `bash verification/rejouer.sh`. Pour cet essai, le script utilisait UTF-8 pour les accents et tenait compte des fins de ligne Windows et Unix. **Les huit scénarios ont réussi, avec zéro échec.** On n’a observé aucun changement de comportement dans les scénarios rejoués.
 
+### R4 — Renommer la variable `nouvelId`
 
-## R6 — Séparer la sérialisation de la gestion des fichiers
+**Pull request intégrée :** [#36](https://github.com/andrebiongele/TaskFlow-Groupe22/pull/36).
 
-### Diagnostic
+#### Diagnostic
+
+- **Responsable indiqué :** DABIE MAGBI ARMEL LAURENS. Le commit initial `2509db5` est attribué au compte `macbook-mbp` (identité non confirmée) ; les commits `7fd99aa` et `f6bd3fa` sont attribués à `armeldab`.
+- **Type de mauvaise odeur :** Mysterious Name
+- **Classe :** `TaskManager.java`
+- **Méthode :** `chargerTaches()`
+- **Emplacement dans v1.0.0 :** lignes 138 et 148.
+- **Technique appliquée :** Rename Symbol (`F2`).
+- **Branche :** `refactor/R4-renommer-nouvel-id`
+
+#### Problème identifié
+
+Dans `chargerTaches()`, la variable locale `nouvelId` prêtait à confusion : son nom laissait croire qu'elle contenait l'identifiant d'une nouvelle tâche, alors qu'elle stockait le prochain identifiant libre calculé après le rechargement des tâches existantes.
+
+#### Avant le refactoring
+
+```java
+// Calculer le prochain ID disponible
+int nouvelId = tachesChargees.stream()
+    .mapToInt(Task::getId)
+    .max()
+    .orElse(0) + 1;
+
+// Restaurer les tâches
+this.taches.clear();
+this.taches.addAll(tachesChargees);
+
+// Mettre à jour le prochain identifiant
+this.prochainId = nouvelId;
+```
+
+#### Après le refactoring
+
+```java
+// Calculer le prochain ID disponible
+int prochainIdDisponible = tachesChargees.stream()
+    .mapToInt(Task::getId)
+    .max()
+    .orElse(0) + 1;
+
+// Restaurer les tâches
+this.taches.clear();
+this.taches.addAll(tachesChargees);
+
+// Mettre à jour le prochain identifiant
+this.prochainId = prochainIdDisponible;
+```
+
+#### Bénéfices
+
+- Clarification immédiate du rôle de la variable à la lecture.
+- Cohérence avec l'attribut de classe `prochainId`.
+- Réduction du risque d'erreur d'attribution d'identifiant lors des évolutions futures (notamment le rechargement des données `v1.0.0`).
+
+#### Vérifications de non-régression
+
+Le script `./verification/rejouer.sh` a été exécuté après le renommage :
+
+- Scénarios réussis : 8.
+- Scénarios échoués : 0.
+- Occurrences de `nouvelId` restantes dans `TaskManager.java` : 0.
+
+#### Impact fonctionnel
+
+Aucun changement de comportement observé dans les huit scénarios de référence. Le calcul et la mise à jour du prochain identifiant après rechargement restent identiques.
+
+### R5 — Extraire la classe `TaskPropertiesCodec`
+
+**Pull requests intégrées :** [#44](https://github.com/andrebiongele/TaskFlow-Groupe22/pull/44) (extraction), [#45](https://github.com/andrebiongele/TaskFlow-Groupe22/pull/45) (renommage).
+
+**Contributions :** CHAMUQ (commits `22214aa`, `1104c89`) ; André Biongele (commit `07c2051`).
+
+**Branches :** `R5_SEPARER_SERIALISATION`, `R5_Rename`.
+
+**Mauvaise odeur :** classe trop chargée / faible cohésion.
+
+**Emplacements dans v1.0.0 :** `src/taskflow/FileManager.java`, `sauvegarder()` lignes 29–70 (conversion 32–45), `charger()` lignes 74–134 (conversion et validation 87–128), `champObligatoire()` lignes 136–142.
+
+#### Contexte
+
+La classe `FileManager` contenait plusieurs responsabilités :
+
+- Lecture et écriture des fichiers
+- Sérialisation des objets `Task` vers des `Properties`
+- Désérialisation des `Properties` vers des objets `Task`
+- Validation des données des tâches chargées
+
+Ces responsabilités possèdent des raisons d'évolution différentes et rendaient la classe plus difficile à maintenir.
+
+#### Refactoring appliqué
+
+Patron de refactoring utilisé : **Extract Class**
+
+Une nouvelle classe nommée `TaskPropertiesCodec` a été ajoutée afin d'encapsuler toute la logique de conversion entre les objets `Task` et les objets `Properties` de Java.
+
+##### Responsabilités déplacées vers TaskPropertiesCodec
+
+- Encodage des tâches en propriétés (`encoder`)
+- Décodage des propriétés en tâches (`decoder`)
+- Validation des champs obligatoires
+- Validation des identifiants, des titres, du nombre de propriétés et de l'intégrité des données des tâches
+
+##### Responsabilités conservées dans FileManager
+
+- Lecture des fichiers de propriétés
+- Écriture des fichiers de propriétés
+- Gestion des fichiers temporaires de sauvegarde
+- Remplacement atomique des fichiers
+- Conversion des erreurs de validation en `IOException`
+
+#### Bénéfices
+
+- Meilleur respect du principe de responsabilité unique (Single Responsibility Principle).
+- Réduction de la complexité de `FileManager`.
+- Meilleure séparation entre le stockage physique des données et leur conversion.
+- Maintenance et évolution du format de fichier facilitées.
+
+#### Compatibilité
+
+Le refactoring préserve :
+
+- Les signatures publiques de `FileManager`
+- Le format de fichier `.properties` existant
+- Les règles de validation existantes
+- Les messages d'exception existants
+- Le mécanisme de sauvegarde utilisant un fichier temporaire et un déplacement atomique
+
+#### Vérification
+
+Les scénarios 06 (sauvegarde) et 07 (rechargement), ainsi que les six autres scénarios historiques, réussissent sur la version intégrée du 4 décembre 2026 (8/8). Les contrôles des champs obligatoires, des identifiants dupliqués, des nombres de tâches, des titres et des dates font partie des règles de validation conservées ; les résultats individuels de chacun de ces cas de corruption ne sont pas attestés par le dernier bilan fourni.
+
+**Impact fonctionnel :** aucun changement de comportement observé dans les huit scénarios de référence.
+
+
+### R6 — Remplacer les valeurs magiques du format de persistance
+
+**Pull request intégrée :** [#43](https://github.com/andrebiongele/TaskFlow-Groupe22/pull/43).
+
+#### Diagnostic
 
 - **Responsable :** Andre Biongele (réattribution de R6).
 - **Mauvaise odeur :** Magic Values.
@@ -255,11 +404,11 @@ On a relancé les scénarios dans Git Bash sur Windows avec `bash verification/r
 - **Technique appliquée :** Extract Constant.
 - **Branche :** `refactor/r6-constantes-persistance`.
 
-### Problème identifié
+#### Problème identifié
 
 Les clés du format de persistance étaient définies directement dans les méthodes de sauvegarde et de chargement. Cette répétition augmentait le risque d'incohérence entre la lecture et l'écriture des données. Le nombre de propriétés par tâche était également représenté par une valeur numérique littérale.
 
-### Avant le refactoring
+#### Avant le refactoring
 
 ```java
 props.setProperty("task.count", Integer.toString(taches.size()));
@@ -273,7 +422,7 @@ String nombre = champObligatoire(props, "task.count");
 if (props.size() != 1L + 5L * count)
 ```
 
-### Après le refactoring
+#### Après le refactoring
 
 Déclaration des constantes communes :
 
@@ -308,7 +457,7 @@ Validation du nombre de propriétés :
 if (props.size() != 1L + NOMBRE_CHAMPS_PAR_TACHE * count)
 ```
 
-### Bénéfices
+#### Bénéfices
 
 - Centralisation de la définition du format de persistance.
 - Suppression des valeurs magiques ciblées.
@@ -316,7 +465,7 @@ if (props.size() != 1L + NOMBRE_CHAMPS_PAR_TACHE * count)
 - Amélioration de la lisibilité et de la maintenabilité.
 - Préparation de la séparation des responsabilités prévue dans R5.
 
-### Réalisation progressive
+#### Réalisation progressive
 
 | Commit | Transformation |
 |---|---|
@@ -324,7 +473,7 @@ if (props.size() != 1L + NOMBRE_CHAMPS_PAR_TACHE * count)
 | `263e9f1` | Utilisation dans la sauvegarde |
 | `4540103` | Utilisation dans le chargement |
 
-### Vérifications de non-régression
+#### Vérifications de non-régression
 
 Le filet de sécurité a été exécuté après les transformations.
 
@@ -335,144 +484,10 @@ Résultat final :
 - 0 scénario échoué.
 - Rechargement des données de référence v1.0.0 réussi.
 
-Comparaison complémentaire des fichiers de persistance : résultat à renseigner.
+La vérification finale du 4 décembre confirme le rechargement du fichier historique et la conservation des données lors des exports. Le résultat d’une comparaison exhaustive des fichiers immédiatement après R6 n’est pas consigné ici.
 
-### Impact fonctionnel
+#### Impact fonctionnel
 
 Aucun changement de comportement observé dans les huit scénarios de référence.
 
 Les valeurs originales des clés, le type numérique du calcul, les règles de validation et le mécanisme de sauvegarde par fichier temporaire sont conservés.
-
-# Refactoring - Extract Class (TaskPropertiesCodec)
-
-## Contexte
-
-La classe `FileManager` contenait plusieurs responsabilités :
-
-- Lecture et écriture des fichiers
-- Sérialisation des objets `Task` vers des `Properties`
-- Désérialisation des `Properties` vers des objets `Task`
-- Validation des données des tâches chargées
-
-Ces responsabilités possèdent des raisons d'évolution différentes et rendaient la classe plus difficile à maintenir.
-
-## Refactoring appliqué
-
-Patron de refactoring utilisé : **Extract Class**
-
-Une nouvelle classe nommée `TaskPropertiesCodec` a été ajoutée afin d'encapsuler toute la logique de conversion entre les objets `Task` et les objets `Properties` de Java.
-
-### Responsabilités déplacées vers TaskPropertiesCodec
-
-- Encodage des tâches en propriétés (`encoder`)
-- Décodage des propriétés en tâches (`decoder`)
-- Validation des champs obligatoires
-- Validation des identifiants, des titres, du nombre de propriétés et de l'intégrité des données des tâches
-
-### Responsabilités conservées dans FileManager
-
-- Lecture des fichiers de propriétés
-- Écriture des fichiers de propriétés
-- Gestion des fichiers temporaires de sauvegarde
-- Remplacement atomique des fichiers
-- Conversion des erreurs de validation en `IOException`
-
-## Bénéfices
-
-- Meilleur respect du principe de responsabilité unique (Single Responsibility Principle).
-- Réduction de la complexité de `FileManager`.
-- Meilleure séparation entre le stockage physique des données et leur conversion.
-- Maintenance et évolution du format de fichier facilitées.
-
-## Compatibilité
-
-Le refactoring préserve :
-
-- Les signatures publiques de `FileManager`
-- Le format de fichier `.properties` existant
-- Les règles de validation existantes
-- Les messages d'exception existants
-- Le mécanisme de sauvegarde utilisant un fichier temporaire et un déplacement atomique
-
-## Vérification
-
-Les scénarios de non-régression suivants ont été validés :
-
-- Sauvegarde réussie des tâches
-- Chargement réussi d'un fichier de tâches valide
-- Retour d'une liste vide lorsqu'aucun fichier n'existe
-- Détection des propriétés obligatoires manquantes
-- Détection des identifiants dupliqués
-- Détection d'un nombre de tâches invalide
-- Détection des titres vides
-- Détection des dates invalides
-- Conservation du comportement des exceptions en présence de fichiers corrompus
-
-
-## R4 — Renommer la variable `nouvelId`
-
-### Diagnostic
-
-- **Responsable :** DABIE MAGBI ARMEL LAURENS
-- **Type de mauvaise odeur :** Mysterious Name
-- **Classe :** `TaskManager.java`
-- **Méthode :** `chargerTaches()`
-- **Emplacement dans v1.0.0 :** lignes 138 et 148.
-- **Technique appliquée :** Rename Symbol (`F2`).
-- **Branche :** `refactor/R4-renommer-nouvel-id`
-
-### Problème identifié
-
-Dans `chargerTaches()`, la variable locale `nouvelId` prêtait à confusion : son nom laissait croire qu'elle contenait l'identifiant d'une nouvelle tâche, alors qu'elle stockait le prochain identifiant libre calculé après le rechargement des tâches existantes.
-
-### Avant le refactoring
-
-```java
-// Calculer le prochain ID disponible
-int nouvelId = tachesChargees.stream()
-    .mapToInt(Task::getId)
-    .max()
-    .orElse(0) + 1;
-
-// Restaurer les tâches
-this.taches.clear();
-this.taches.addAll(tachesChargees);
-
-// Mettre à jour le prochain identifiant
-this.prochainId = nouvelId;
-```
-
-### Après le refactoring
-
-```java
-// Calculer le prochain ID disponible
-int prochainIdDisponible = tachesChargees.stream()
-    .mapToInt(Task::getId)
-    .max()
-    .orElse(0) + 1;
-
-// Restaurer les tâches
-this.taches.clear();
-this.taches.addAll(tachesChargees);
-
-// Mettre à jour le prochain identifiant
-this.prochainId = prochainIdDisponible;
-```
-
-### Bénéfices
-
-- Clarification immédiate du rôle de la variable à la lecture.
-- Cohérence avec l'attribut de classe `prochainId`.
-- Réduction du risque d'erreur d'attribution d'identifiant lors des évolutions futures (notamment le rechargement des données `v1.0.0`).
-
-### Vérifications de non-régression
-
-Le script `./verification/rejouer.sh` a été exécuté après le renommage :
-
-- Scénarios réussis : 8.
-- Scénarios échoués : 0.
-- Occurrences de `nouvelId` restantes dans `TaskManager.java` : 0.
-
-### Impact fonctionnel
-
-Aucun changement de comportement observé dans les huit scénarios de référence. Le calcul et la mise à jour du prochain identifiant après rechargement restent identiques.

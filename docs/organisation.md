@@ -16,7 +16,7 @@ Le groupe utilise Git et GitHub pour organiser la contribution et rendre chaque 
 | D — développement | ESSONINAM YVETTE ALOEYI| US06, US07, US08; gestion des échéances |
 | E — développement | MARC-ANDRE CHAUMONT| integration à la console |
 
-Chaque membre contribue aussi aux tests manuels, discussions, revues de code et documentation.
+Ces responsabilités correspondent à la répartition initiale du MP1. Les contributions observables du MP2 sont détaillées plus bas.
 
 ## 3. Backlog du produit
 
@@ -42,7 +42,7 @@ Tableau GitHub Projects : **[Projet TaskFlow](https://github.com/users/andrebion
 
 ### Priorités et estimations
 
-Ne pas inventer des estimations après coup : reporter celles qui ont été **vraiment discutées dans le GitHub Project**. Si une estimation a changé, conserver la justification dans les commentaires de l'Issue ou dans le compte rendu d'itération.
+Les estimations détaillées et leurs changements sont à consulter dans GitHub Projects et les Issues ; elles ne sont pas reproduites ici faute de relevé confirmé.
 
 Justification générale du séquencement : commencer par le modèle et la création (socle), puis intégrer consultation et modifications, enfin persistance, cas d'erreur et vérifications de bout en bout.
 
@@ -69,9 +69,9 @@ Un récit passe à **Terminé** seulement si :
 
 **Travaux et traces :** création des classes et contrats; branche d'initialisation; PR de US01; premières démonstrations et corrections de code.
 
-**Résultat observé, démonstration, écarts et revue d'itération :** **[À compléter à partir des commits et essais réellement effectués]**.
+**Résultat documenté :** les fonctionnalités de création (US01) et de sortie (US10) disposent de résultats manuels consignés dans `verification.md`. Le compte rendu détaillé de revue d’itération n’est pas disponible dans les traces utilisées.
 
-**Rétrospective / amélioration retenue :** l'équipe a rencontré des incohérences de signatures (`Status`/`Statut`, `terminer(...)`) et des problèmes de branches divergentes. L'amélioration mise en place est de partir de la dernière version de `main` et de vérifier les contrats communs avant les fusions. **[Confirmer que cela correspond à votre rétrospective réelle.]**
+**Rétrospective / amélioration retenue :** l'équipe a rencontré des incohérences de signatures (`Status`/`Statut`, `terminer(...)`) et des problèmes de branches divergentes. L'amélioration mise en place est de partir de la dernière version de `main` et de vérifier les contrats communs avant les fusions. Cette pratique est documentée comme décision de travail, sans compte rendu formel de rétrospective disponible.
 
 ### Itération 2 — Gestion complète, persistance et robustesse
 
@@ -81,9 +81,9 @@ Un récit passe à **Terminé** seulement si :
 
 **Travaux :** intégration du `FileManager`, chargement dans `Main`, gestion des identifiants après rechargement, complétion du menu, scénarios d'erreur et documentation.
 
-**Version obtenue et vérifications réellement réalisées :** **[À compléter : indiquer commit, captures et scénarios effectués, pas seulement les intentions]**.
+**Version obtenue :** `v1.0.0` (commit `2afcd22`), référence historique du MP2. Les résultats manuels documentés des US11 et US13 et le filet de sécurité de huit scénarios figurent dans `verification.md`.
 
-**Rétrospective / décisions :** **[À compléter avec la discussion réelle de l'équipe et une amélioration concrète adoptée]**.
+**Décisions techniques documentées :** sauvegarde explicite, rechargement automatique, recalcul du prochain identifiant et gestion des erreurs ; aucun compte rendu formel de rétrospective n’est reproduit.
 
 ## 6. Processus Git/GitHub
 
@@ -105,16 +105,16 @@ Un récit passe à **Terminé** seulement si :
 - Contrats communs documentés dans [`architecture.md`](architecture.md).
 - Les conflits Git sont résolus sans supprimer les fonctionnalités fusionnées par d'autres membres, avec compilation et tests après résolution.
 
-# Mini-projet 2 — Préparation du filet de sécurité
+## 8. Mini-projet 2 — Préparation du filet de sécurité
 
 - Objectif : disposer de références reproductibles avant les refactorings.
 - Travail réalisé : tag v1.0.0, branche test/filet-securite, huit scénarios, sorties de référence, fichier de données fictives produit par v1.0.0 et script Bash de rejeu isolé.
 - Résultat observé le 25 novembre 2026 : 8 scénarios réussis, 0 échec.
-- Responsable de la préparation : A ; les autres membres pourront rejouer les scénarios sur leurs branches.
-- Issue et PR : ajouter les liens réels après création/fusion ; ne pas inventer de numéros.
-- Décision d'équipe proposée : rejouer les huit scénarios après chaque petit pas et avant chaque PR de refactoring ; séparer les corrections fonctionnelles des refactorings.
+- Responsable de la préparation : A ; les scénarios sont disponibles pour tous les membres.
+- PR intégrée : [#29](https://github.com/andrebiongele/TaskFlow-Groupe22/pull/29). Le numéro de l’Issue associée n’est pas confirmé.
+- Règle de travail : rejouer les huit scénarios après chaque petit pas et avant chaque PR de refactoring ; séparer les corrections fonctionnelles des refactorings.
 
-## Mini-projet 2 — Maintenance, évolution et distribution
+## 9. Mini-projet 2 — Maintenance, évolution et distribution
 
 ### Objectifs
 
@@ -164,3 +164,44 @@ Les nouvelles fonctionnalités ont été accompagnées de critères d'acceptatio
 La version 1.1.0 dispose d'un Fat JAR d'environ 20 Mio, exécutable sans Maven ni bibliothèques séparées.
 
 Les travaux de maintenance et d'évolution ont permis de conserver les fonctionnalités historiques tout en introduisant de nouvelles capacités d'exportation et de diagnostic.
+
+### Backlog technique réalisé et traces GitHub
+
+| Travail | Réalisation intégrée | Pull requests |
+|---|---|---|
+| A — Filet de sécurité | 8 scénarios historiques, fixture et rejeu | [#29](https://github.com/andrebiongele/TaskFlow-Groupe22/pull/29) |
+| A — R1 et R2 | Méthodes extraites dans ConsoleUI | [#38](https://github.com/andrebiongele/TaskFlow-Groupe22/pull/38), [#37](https://github.com/andrebiongele/TaskFlow-Groupe22/pull/37) |
+| A — R3 | Constantes du menu | [#39](https://github.com/andrebiongele/TaskFlow-Groupe22/pull/39) |
+| A — R4 | Renommage du prochain identifiant | [#36](https://github.com/andrebiongele/TaskFlow-Groupe22/pull/36) |
+| A — R5 | Séparation des responsabilités de persistance | [#44](https://github.com/andrebiongele/TaskFlow-Groupe22/pull/44), [#45](https://github.com/andrebiongele/TaskFlow-Groupe22/pull/45) |
+| A — R6 | Constantes du format de persistance | [#43](https://github.com/andrebiongele/TaskFlow-Groupe22/pull/43) |
+| B | Migration Maven et Wrapper | [#46](https://github.com/andrebiongele/TaskFlow-Groupe22/pull/46) |
+| C1 | Journalisation SLF4J/Logback | [#48](https://github.com/andrebiongele/TaskFlow-Groupe22/pull/48) |
+| C2/C3 | US15 et US16, export Excel, analyse des dépendances | [#52](https://github.com/andrebiongele/TaskFlow-Groupe22/pull/52) |
+| D | Version 1.1.0, Fat JAR, documentation | [#54](https://github.com/andrebiongele/TaskFlow-Groupe22/pull/54) |
+| D | Script de vérification Windows | [#53](https://github.com/andrebiongele/TaskFlow-Groupe22/pull/53) |
+
+Les Issues et le tableau de suivi restent accessibles depuis [GitHub Issues](https://github.com/andrebiongele/TaskFlow-Groupe22/issues) et [GitHub Projects](https://github.com/users/andrebiongele/projects/1). Les liens individuels des Issues et les estimations ne sont pas reproduits faute de numéros et de valeurs confirmés.
+
+### Contributions individuelles (MP2)
+
+| Membre / compte | Contributions vérifiables à partir des traces disponibles |
+|---|---|
+| André Mataka Biongele (`andre`, `André Biongele`) | Coordination, filet de sécurité [#29](https://github.com/andrebiongele/TaskFlow-Groupe22/pull/29), R1 [#38](https://github.com/andrebiongele/TaskFlow-Groupe22/pull/38), R2 [#37](https://github.com/andrebiongele/TaskFlow-Groupe22/pull/37), R6 [#43](https://github.com/andrebiongele/TaskFlow-Groupe22/pull/43), renommage associé à R5 [#45](https://github.com/andrebiongele/TaskFlow-Groupe22/pull/45), migration Maven [#46](https://github.com/andrebiongele/TaskFlow-Groupe22/pull/46), journalisation [#48](https://github.com/andrebiongele/TaskFlow-Groupe22/pull/48), export US15/US16 et dépendances [#52](https://github.com/andrebiongele/TaskFlow-Groupe22/pull/52), packaging et documentation [#54](https://github.com/andrebiongele/TaskFlow-Groupe22/pull/54), intégration et verification finale |
+| Mamadou Bhoye Barry | Responsabilités MP1 : US02, US04, US05, dépendances|
+| Dabie Magbi Armel Laurens | Responsable indiqué pour R4 [#36](https://github.com/andrebiongele/TaskFlow-Groupe22/pull/36) ; modifications complémentaires de `TaskManager` attribuées au compte `armeldab` (commits `7fd99aa`, `f6bd3fa`). Et auteur du commit initial `2509db5`, journalisation. |
+| Essoninam Yvette Aloeyi | R3, constantes du menu, [#39](https://github.com/andrebiongele/TaskFlow-Groupe22/pull/39) (commit `4d782c4`, compte `yvette ALOEYI`). Mise à jour du script rejouer.sh sur windows, Export sur excel. |
+| Marc-André Chaumont | Les contributions du compte `CHAMUQ` sont identifiées ci-dessous ; l'association de ce compte au nom civil doit être confirmée par l'équipe. |
+| Compte `CHAMUQ` | Extraction de classe R5 [#44](https://github.com/andrebiongele/TaskFlow-Groupe22/pull/44) et commit complémentaire `1104c89`, travail initial sur les dépendances (`4e9c053`, non conservé tel quel après la PR [#42](https://github.com/andrebiongele/TaskFlow-Groupe22/pull/42)), vérification Windows [#53](https://github.com/andrebiongele/TaskFlow-Groupe22/pull/53). |
+
+
+### Livraison et validation
+
+La base MP1 est `v1.0.0` (`2afcd22f5c57b7528850f32821b61da6afdd8fbe`). Le commit de code validé pour le MP2 le 4 décembre est `84bc758d9d085f1763eb21be5c32cf6b755a7b23`. Sur cette version, le build Maven réussit, les huit scénarios historiques donnent 8/8 et les tests d'export réussissent. Le démarrage du Fat JAR téléchargé depuis GitHub a également été confirmé manuellement.
+
+- [Release v1.1.0](https://github.com/andrebiongele/TaskFlow-Groupe22/releases/tag/v1.1.0) : Fat JAR `taskflow-1.1.0.jar`.
+- La version finale de la documentation peut faire l'objet d'un commit distinct, sans changement de code ; le commit de code testé reste celui indiqué ci-dessus.
+- Le commit réellement associé au tag de livraison doit être relevé avec `git rev-parse 'v1.1.0^{commit}'` et comparé à `git ls-remote --tags origin 'refs/tags/v1.1.0*'`.
+- L'archive Moodle doit être produite à partir du tag de livraison, et non d'un répertoire de travail modifié. Le tag, le JAR publié, les sources et l'archive doivent rester cohérents.
+
+Les résultats non attestés sont explicitement distingués dans [verification.md](verification.md). La note individuelle relève de l'évaluation des contributions réellement observables.
