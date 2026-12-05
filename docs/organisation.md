@@ -205,3 +205,14 @@ La base MP1 est `v1.0.0` (`2afcd22f5c57b7528850f32821b61da6afdd8fbe`). Le commit
 - L'archive Moodle doit être produite à partir du tag de livraison, et non d'un répertoire de travail modifié. Le tag, le JAR publié, les sources et l'archive doivent rester cohérents.
 
 Les résultats non attestés sont explicitement distingués dans [verification.md](verification.md). La note individuelle relève de l'évaluation des contributions réellement observables.
+
+### Contribution complémentaire au volet C2
+
+ESSONINAM YVETTE ALOEYI — branche feature/export-excel-yvette.
+
+Amélioration de la présentation des classeurs Excel :
+- Fixation de la ligne des en-têtes.
+- Ajout de filtres automatiques.
+- Ajustement automatique de la largeur des colonnes.
+
+La structure des données et la logique métier sont conservées.
