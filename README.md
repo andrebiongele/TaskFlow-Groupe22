@@ -210,6 +210,7 @@ TaskFlow permet d'exporter toutes les tâches présentes en mémoire vers un fic
 4. Saisir /annuler pour annuler l'opération.
 
 Le classeur contient les colonnes ID, Titre, Priorité, Échéance et Statut.
+Les en-têtes restent visibles lorsqu'on fait défiler la feuille. Lorsque des tâches sont présentes, on peut les filtrer directement dans Excel. Une tâche sans échéance laisse la cellule vide. Si la liste est vide, seuls les en-têtes sont exportés.
 
 Le dossier de destination doit exister. Si le fichier existe déjà, il peut être remplacé.
 
