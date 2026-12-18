@@ -4,7 +4,7 @@ cd /d "%~dp0\.."
 
 echo ===== Verification du Fat JAR =====
 
-if not exist target\taskflow-1.1.0.jar (
+if not exist target\taskflow-1.2.0-SNAPSHOT.jar (
     echo ERREUR : JAR introuvable.
     exit /b 1
 )
@@ -15,11 +15,11 @@ if exist verification\fatjar-test (
 
 mkdir verification\fatjar-test
 
-copy target\taskflow-1.1.0-SNAPSHOT.jar verification\fatjar-test\ > nul
+copy target\taskflow-1.2.0-SNAPSHOT.jar verification\fatjar-test\ > nul
 
 pushd verification\fatjar-test
 
-java -jar taskflow-1.1.0.jar
+java -jar taskflow-1.2.0-SNAPSHOT.jar
 
 if errorlevel 1 (
     echo ECHEC DU TEST

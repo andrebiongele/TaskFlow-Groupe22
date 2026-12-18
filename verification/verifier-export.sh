@@ -8,7 +8,7 @@ travail=$(mktemp -d)
 
 trap 'rm -rf "$travail"' EXIT
 
-jar="$projet/target/taskflow-1.1.0.jar"
+jar="$projet/target/taskflow-1.2.0-SNAPSHOT.jar"
 
 classpath="$jar"
 
