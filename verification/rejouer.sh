@@ -19,7 +19,7 @@ echo "Construction de TaskFlow avec Maven Wrapper..."
     ./mvnw clean package
 )
 
-jar="$projet/target/taskflow-1.1.0.jar"
+jar="$projet/target/taskflow-1.2.0-SNAPSHOT.jar"
 
 # Compteurs
 reussis=0
