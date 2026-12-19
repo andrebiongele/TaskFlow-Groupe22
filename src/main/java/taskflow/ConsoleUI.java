@@ -31,19 +31,29 @@ public class ConsoleUI {
     private final Scanner scanner;
     private final TaskManager taskManager;
     private final FileManager fileManager;
+    private final Configuration configuration;
     private final ExcelExporter excelExporter = new ExcelExporter();
 
     // Constructeur historique, conservé pour la compatibilité.
-    public ConsoleUI(TaskManager taskManager) {
-        this(taskManager, null);
-    }
+public ConsoleUI(TaskManager taskManager) {
+    this(taskManager, null, null);
+}
 
-    // US09 : gestionnaire utilisé pour la sauvegarde explicite.
-    public ConsoleUI(TaskManager taskManager, FileManager fileManager) {
-        this.taskManager = Objects.requireNonNull(taskManager);
-        this.fileManager = fileManager;
-        this.scanner = new Scanner(System.in);
-    }
+// US09 : gestionnaire utilisé pour la sauvegarde explicite.
+public ConsoleUI(TaskManager taskManager, FileManager fileManager) {
+    this(taskManager, fileManager, null);
+}
+
+// B2 : prise en charge de la configuration
+public ConsoleUI(TaskManager taskManager,
+                 FileManager fileManager,
+                 Configuration configuration) {
+
+    this.taskManager = Objects.requireNonNull(taskManager);
+    this.fileManager = fileManager;
+    this.configuration = configuration;
+    this.scanner = new Scanner(System.in);
+}
 
     public void demarrer() {
         while (true) {
@@ -372,6 +382,15 @@ public class ConsoleUI {
         try {
 
             Path destination = Path.of(saisie);
+
+// B2 : utiliser le dossier configuré pour les chemins relatifs
+if (!destination.isAbsolute() && configuration != null) {
+    Path dossierExports = configuration.getDossierExports();
+
+    if (!dossierExports.equals(Path.of("."))) {
+        destination = dossierExports.resolve(destination);
+    }
+}
 
             excelExporter.exporter(
                 taskManager.obtenirToutesLesTaches(),
