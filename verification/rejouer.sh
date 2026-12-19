@@ -2,6 +2,19 @@
 
 set -eu
 
+# B2 - Verifier la presence de la cle du service de rapports
+if [ -z "${RAPPORTS_CLE:-}" ]; then
+    echo "Erreur : RAPPORTS_CLE est obligatoire." >&2
+    exit 1
+fi
+
+export RAPPORTS_CLE
+
+# Isolation de l'environnement de verification
+export APP_ENV=test
+export TASKFLOW_DONNEES="data/tasks.properties"
+export TASKFLOW_EXPORTS="."
+
 # 1. Identifier la racine du projet
 projet="$(cd "$(dirname "$0")/.." && pwd)"
 
@@ -58,13 +71,12 @@ do
         > "$dossier/reference-mp2.txt"
 
     # 6. Executer et comparer avec la reference adaptee
-    if (
+        if (
         cd "$dossier"
 
-            java -jar "$jar" \
-                < "$scenario" > sortie.txt 2>&1
+        java -Dfile.encoding=UTF-8 -Dstdout.encoding=UTF-8 -Dstderr.encoding=UTF-8 -jar "$jar" < "$scenario" > sortie.txt 2>&1
 
-    ) && diff -u \
+    ) && diff --strip-trailing-cr -u \
         "$dossier/reference-mp2.txt" \
         "$dossier/sortie.txt"
     then

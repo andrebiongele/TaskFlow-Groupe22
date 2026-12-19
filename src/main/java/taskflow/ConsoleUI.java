@@ -36,12 +36,12 @@ public class ConsoleUI {
     private final ExcelExporter excelExporter = new ExcelExporter();
     private final RapportService rapportService = new RapportService();
 
-    // Constructeur historique, conservé pour la compatibilité.
+    // Constructeur historique, conserve pour la compatibilite.
     public ConsoleUI(TaskManager taskManager) {
         this(taskManager, null, null);
     }
 
-    // US09 : gestionnaire utilisé pour la sauvegarde explicite.
+    // US09 : gestionnaire utilise pour la sauvegarde explicite.
     public ConsoleUI(TaskManager taskManager, FileManager fileManager) {
         this(taskManager, fileManager, null);
     }
@@ -184,7 +184,7 @@ public class ConsoleUI {
         }
     }
 
-    // US06 et US07 : ajouter ou modifier une échéance.
+    // US06 et US07 : ajouter ou modifier une echeance.
     private void demanderEcheance() {
         while (true) {
             System.out.println("\n===== GESTION DES ÉCHÉANCES =====");
@@ -304,7 +304,7 @@ public class ConsoleUI {
         }
     }
 
-    // US05 : modifier la priorité d'une tâche.
+    // US05 : modifier la priorite d'une tâche.
     private void demanderModificationPriorite() {
         while (true) {
             System.out.println("\n===== MODIFIER LA PRIORITÉ =====");
@@ -350,7 +350,7 @@ public class ConsoleUI {
         }
     }
 
-    // US08 : retirer l'échéance d'une tâche.
+    // US08 : retirer une echeance.
     private void demanderRetraitEcheance() {
         while (true) {
             System.out.println("\n===== RETIRER UNE ÉCHÉANCE =====");
@@ -429,7 +429,7 @@ public class ConsoleUI {
         try {
             Path destination = Path.of(saisie);
 
-            // B2 : appliquer le dossier d'export configuré.
+            // B2 : utiliser le dossier configure pour les chemins relatifs.
             if (!destination.isAbsolute() && configuration != null) {
                 Path dossierExports = configuration.getDossierExports();
 
@@ -457,7 +457,7 @@ public class ConsoleUI {
         }
     }
 
-    // B4 : génération du rapport quotidien.
+    // B4 : generation du rapport quotidien.
     private void genererRapportQuotidien() {
         System.out.println("\n===== RAPPORT QUOTIDIEN =====");
 

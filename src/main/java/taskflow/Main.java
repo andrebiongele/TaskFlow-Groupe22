@@ -3,21 +3,41 @@ package taskflow;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import java.io.IOException;
-import java.nio.file.Path;
 import java.util.List;
 
 public class Main {
 
     private static final Logger LOGGER =
         LoggerFactory.getLogger(Main.class);
+
     public static void main(String[] args) {
 
         LOGGER.info("Demarrage de TaskFlow");
 
+        // B2 - Chargement de la configuration
+        Configuration configuration;
+
+        try {
+            configuration = Configuration.charger(
+                System.getenv(),
+                System.getProperties()
+            );
+
+                } catch (IllegalArgumentException | IllegalStateException e) {
+
+            LOGGER.error("Configuration invalide. Arret de TaskFlow.");
+
+            System.err.println(
+                "Erreur de configuration : " + e.getMessage()
+            );
+
+            System.exit(1);
+            return;
+        }
         TaskManager taskManager = new TaskManager();
 
         FileManager fileManager = new FileManager(
-            Path.of("data/tasks.properties")
+            configuration.getCheminDonnees()
         );
 
         // US13 - Charger les tâches au démarrage
@@ -46,10 +66,11 @@ public class Main {
             return;
         }
 
-        // Initialiser la console avec la sauvegarde
+        // B2 - Transmettre la configuration à la console
         ConsoleUI consoleUI = new ConsoleUI(
             taskManager,
-            fileManager
+            fileManager,
+            configuration
         );
 
         consoleUI.demarrer();
