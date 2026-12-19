@@ -1,0 +1,39 @@
+# Pipeline d'integration continue de TaskFlow (MP3, volet D).
+# D1 (Barry) : structure du workflow, build Maven et tests.
+# Etapes suivantes, ajoutees dans ce meme fichier et dans cet ordre :
+#   D2 (Marc-Andre) : execution du Fat JAR sur un scenario + diff
+#   D3 (Armel)      : artefacts taskflow-jar et rapport-jacoco
+#   E1 (Andre)      : job publier conditionnel (push sur main)
+
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+# Droits minimaux : lecture du depot uniquement.
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: build
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Recuperer le code
+        uses: actions/checkout@v7.0.1
+
+      - name: Installer Java 21 (Temurin) avec cache Maven
+        uses: actions/setup-java@v6.3.0
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+
+      # Compile, execute tous les tests JUnit et genere le rapport JaCoCo.
+      # Un test en echec fait echouer ce step, donc le job build.
+      - name: Construire et tester (Maven verify)
+        run: ./mvnw -B verify
