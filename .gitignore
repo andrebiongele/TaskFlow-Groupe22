@@ -38,3 +38,6 @@ out/
 
 # Fichiers systeme macOS
 .DS_Store
+
+# Configuration locale et secrets
+.env
