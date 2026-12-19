@@ -8,6 +8,8 @@
 5. Terminer une tâche
 6. Modifier la priorité
 7. Retirer une échéance
+8. Exporter les tâches vers Excel
+9. Générer le rapport quotidien
 0. Quitter
 ==============================
 Votre choix : Aucune tâche enregistrée.
