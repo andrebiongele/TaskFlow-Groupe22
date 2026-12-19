@@ -89,17 +89,6 @@ jobs:
           export TASKFLOW_DONNEES="$dossier/data/tasks.properties"
           export TASKFLOW_EXPORTS="$dossier"
 
-          # Adapter la reference historique aux options MP3.
-          awk '
-            $0 == "0. Quitter" {
-              print "8. Exporter les tâches vers Excel"
-              print "9. Générer le rapport quotidien"
-            }
-            {
-              print
-            }
-          ' "$reference" > "$dossier/reference-mp3.txt"
-
           # Executer le Fat JAR avec le scenario.
           (
             cd "$dossier"
@@ -109,9 +98,9 @@ jobs:
               > sortie.txt 2>&1
           )
 
-          # Comparer la sortie avec la reference attendue.
+          # Comparer directement avec la reference versionnee.
           diff -u \
-            "$dossier/reference-mp3.txt" \
+            "$reference" \
             "$dossier/sortie.txt"
 
           # Confirmation uniquement si la comparaison reussit.
