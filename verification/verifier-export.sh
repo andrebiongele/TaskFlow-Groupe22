@@ -2,6 +2,14 @@
 
 set -eu
 
+# B2 - Verifier la presence de la cle du service de rapports
+if [ -z "${RAPPORTS_CLE:-}" ]; then
+    echo "Erreur : RAPPORTS_CLE est obligatoire." >&2
+    exit 1
+fi
+
+export RAPPORTS_CLE
+
 projet="$(cd "$(dirname "$0")/.." && pwd)"
 
 travail=$(mktemp -d)
@@ -24,7 +32,7 @@ cp "$projet/verification/donnees/tasks-v1.0.0.properties" \
     cd "$travail/avec-taches"
 
     printf '8\n\n8\nrapport.xlsx\n8\nrapport.pdf\n8\n/annuler\n8\ndossier-inexistant/rapport.xlsx\n0\n' |
-        java -jar "$jar" > sortie.txt 2>&1
+        java -Dfile.encoding=UTF-8 -Dstdout.encoding=UTF-8 -Dstderr.encoding=UTF-8 -jar "$jar" > sortie.txt 2>&1
 )
 
 # Verifier les fichiers produits

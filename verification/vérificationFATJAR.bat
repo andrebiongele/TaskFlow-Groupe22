@@ -1,5 +1,11 @@
 @echo off
 
+REM B2 - Verifier la presence de la cle du service de rapports
+if not defined RAPPORTS_CLE (
+    echo Erreur : RAPPORTS_CLE est obligatoire.
+    exit /b 1
+)
+
 cd /d "%~dp0\.."
 
 echo ===== Verification du Fat JAR =====
