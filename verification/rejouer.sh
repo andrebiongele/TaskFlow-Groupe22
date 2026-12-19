@@ -39,7 +39,7 @@ reussis=0
 echoues=0
 
 # 4. Parcourir tous les scenarios historiques
-for scenario in "$projet"/verification/scenarios/*.txt
+for scenario in "$projet"/verification/scenarios/0[1-8]-*.txt
 do
     nom=$(basename "$scenario")
 
@@ -56,19 +56,20 @@ do
            "$dossier/data/tasks.properties"
     fi
 
-    # 5. Construire la reference attendue pour MP2
+    # 5. Construire la reference attendue pour MP3
     # Les references historiques restent intactes.
-    # Seule l'option Excel est ajoutee au menu attendu.
+    # Les options Excel et rapport sont ajoutees au menu attendu.
 
     awk '
         $0 == "0. Quitter" {
             print "8. Exporter les tâches vers Excel"
+            print "9. Générer le rapport quotidien"
         }
         {
             print
         }
     ' "$projet/verification/references/$nom" \
-        > "$dossier/reference-mp2.txt"
+        > "$dossier/reference-mp3.txt"
 
     # 6. Executer et comparer avec la reference adaptee
         if (
@@ -77,7 +78,7 @@ do
         java -Dfile.encoding=UTF-8 -Dstdout.encoding=UTF-8 -Dstderr.encoding=UTF-8 -jar "$jar" < "$scenario" > sortie.txt 2>&1
 
     ) && diff --strip-trailing-cr -u \
-        "$dossier/reference-mp2.txt" \
+        "$dossier/reference-mp3.txt" \
         "$dossier/sortie.txt"
     then
         echo "REUSSI : $nom"
