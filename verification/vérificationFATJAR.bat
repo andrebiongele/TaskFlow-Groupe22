@@ -1,10 +1,16 @@
 @echo off
+setlocal
 
 REM B2 - Verifier la presence de la cle du service de rapports
 if not defined RAPPORTS_CLE (
     echo Erreur : RAPPORTS_CLE est obligatoire.
     exit /b 1
 )
+
+REM Isolation de l'environnement de verification
+set "APP_ENV=test"
+set "TASKFLOW_DONNEES=data/tasks.properties"
+set "TASKFLOW_EXPORTS=."
 
 cd /d "%~dp0\.."
 

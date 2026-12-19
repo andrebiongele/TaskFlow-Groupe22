@@ -10,6 +10,11 @@ fi
 
 export RAPPORTS_CLE
 
+# Isolation de l'environnement de verification
+export APP_ENV=test
+export TASKFLOW_DONNEES="data/tasks.properties"
+export TASKFLOW_EXPORTS="."
+
 # 1. Identifier la racine du projet
 projet="$(cd "$(dirname "$0")/.." && pwd)"
 
