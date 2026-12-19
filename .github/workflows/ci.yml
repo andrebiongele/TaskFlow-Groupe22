@@ -73,7 +73,7 @@ jobs:
 
           jar="$(realpath "${fat_jars[0]}")"
 
-          # Identifier le scenario et sa reference.
+          # Identifier le scenario et sa reference historique.
           scenario="$(realpath verification/scenarios/01-liste-vide.txt)"
           reference="$(realpath verification/references/01-liste-vide.txt)"
 
@@ -89,6 +89,18 @@ jobs:
           export TASKFLOW_DONNEES="$dossier/data/tasks.properties"
           export TASKFLOW_EXPORTS="$dossier"
 
+          # Adapter la reference historique au menu MP3.
+          # La reference originale doit conserver uniquement les options 0 a 7.
+          awk '
+            $0 == "0. Quitter" {
+              print "8. Exporter les tâches vers Excel"
+              print "9. Générer le rapport quotidien"
+            }
+            {
+              print
+            }
+          ' "$reference" > "$dossier/reference-mp3.txt"
+
           # Executer le Fat JAR avec le scenario.
           (
             cd "$dossier"
@@ -98,9 +110,9 @@ jobs:
               > sortie.txt 2>&1
           )
 
-          # Comparer directement avec la reference versionnee.
+          # Comparer la sortie avec la reference adaptee.
           diff -u \
-            "$reference" \
+            "$dossier/reference-mp3.txt" \
             "$dossier/sortie.txt"
 
           # Confirmation uniquement si la comparaison reussit.
