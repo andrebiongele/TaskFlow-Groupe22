@@ -350,4 +350,43 @@ class TaskManagerTest {
             List.of(tache), manager.obtenirToutesLesTaches()
         );
     }
+
+    @Test
+    @DisplayName("Refuser les identifiants dupliqués au rechargement")
+    void refuserIdentifiantsDupliquesAuRechargement() {
+
+        // Arrange
+        TaskManager gestionnaire = new TaskManager();
+
+        Task existante = gestionnaire.ajouterTache(
+                "Tâche existante", Priorite.NORMALE, null);
+
+        Task premiere = new Task(
+                7, "Préparer le rapport",
+                Priorite.NORMALE, null);
+
+        Task deuxieme = new Task(
+                7, "Vérifier le serveur",
+                Priorite.ELEVEE, null);
+
+        List<Task> tachesChargees = List.of(
+                premiere, deuxieme);
+
+        // Act et Assert
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> gestionnaire.chargerTaches(tachesChargees)
+        );
+
+        // Les données existantes doivent rester intactes.
+        assertEquals(
+                List.of(existante),
+                gestionnaire.obtenirToutesLesTaches()
+        );
+
+        // Le prochain identifiant doit rester correct.
+        assertEquals(2, gestionnaire.ajouterTache(
+                "Nouvelle tâche", Priorite.NORMALE, null
+        ).getId());
+    }
 }
