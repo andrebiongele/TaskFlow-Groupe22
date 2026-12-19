@@ -1,9 +1,8 @@
 # Pipeline d'integration continue de TaskFlow (MP3, volet D).
 # D1 (Barry) : structure du workflow, build Maven et tests.
-# Etapes suivantes, ajoutees dans ce meme fichier et dans cet ordre :
-#   D2 (Marc-Andre) : execution du Fat JAR sur un scenario + diff
-#   D3 (Armel)      : artefacts taskflow-jar et rapport-jacoco
-#   E1 (Andre)      : job publier conditionnel (push sur main)
+# D2 (Marc-Andre) : execution du Fat JAR sur un scenario + diff.
+# D3 (Armel) : artefacts taskflow-jar et rapport-jacoco.
+# E1 (Andre) : job publier conditionnel (push sur main).
 
 name: CI
 
@@ -23,9 +22,11 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
+      # D1 : Recuperation du code source.
       - name: Recuperer le code
         uses: actions/checkout@v7.0.1
 
+      # D1 : Installation de Java 21 et configuration du cache Maven.
       - name: Installer Java 21 (Temurin) avec cache Maven
         uses: actions/setup-java@v6.3.0
         with:
@@ -33,7 +34,86 @@ jobs:
           java-version: '21'
           cache: maven
 
-      # Compile, execute tous les tests JUnit et genere le rapport JaCoCo.
-      # Un test en echec fait echouer ce step, donc le job build.
+      # D1 : Compilation, tests JUnit et rapport JaCoCo.
       - name: Construire et tester (Maven verify)
         run: ./mvnw -B verify
+
+      # D2 : Validation fonctionnelle du Fat JAR.
+      - name: Valider le scenario fonctionnel
+        shell: bash
+        env:
+          APP_ENV: test
+          RAPPORTS_CLE: ${{ secrets.RAPPORTS_CLE }}
+        run: |
+          set -euo pipefail
+
+          # Verifier la presence du secret sans afficher sa valeur.
+          if [ -z "$RAPPORTS_CLE" ]; then
+            echo "Erreur : le secret RAPPORTS_CLE est absent."
+            exit 1
+          fi
+
+          # Identifier le Fat JAR genere par Maven.
+          shopt -s nullglob
+
+          jars=(target/taskflow-*.jar)
+          fat_jars=()
+
+          for fichier in "${jars[@]}"; do
+            if [[ "$(basename "$fichier")" != original-* ]]; then
+              fat_jars+=("$fichier")
+            fi
+          done
+
+          # Un seul Fat JAR doit etre present.
+          if [ "${#fat_jars[@]}" -ne 1 ]; then
+            echo "Erreur : un seul Fat JAR est attendu."
+            exit 1
+          fi
+
+          jar="$(realpath "${fat_jars[0]}")"
+
+          # Identifier le scenario et sa reference historique.
+          scenario="$(realpath verification/scenarios/01-liste-vide.txt)"
+          reference="$(realpath verification/references/01-liste-vide.txt)"
+
+          # Creer un dossier temporaire isole.
+          dossier="$(mktemp -d)"
+
+          # Nettoyer les fichiers temporaires apres execution.
+          trap 'rm -rf "$dossier"' EXIT
+
+          mkdir -p "$dossier/data"
+
+          # Utiliser des chemins propres au scenario.
+          export TASKFLOW_DONNEES="$dossier/data/tasks.properties"
+          export TASKFLOW_EXPORTS="$dossier"
+
+          # Adapter la reference historique au menu MP3.
+          # La reference originale doit conserver uniquement les options 0 a 7.
+          awk '
+            $0 == "0. Quitter" {
+              print "8. Exporter les tâches vers Excel"
+              print "9. Générer le rapport quotidien"
+            }
+            {
+              print
+            }
+          ' "$reference" > "$dossier/reference-mp3.txt"
+
+          # Executer le Fat JAR avec le scenario.
+          (
+            cd "$dossier"
+
+            java -jar "$jar" \
+              < "$scenario" \
+              > sortie.txt 2>&1
+          )
+
+          # Comparer la sortie avec la reference adaptee.
+          diff -u \
+            "$dossier/reference-mp3.txt" \
+            "$dossier/sortie.txt"
+
+          # Confirmation uniquement si la comparaison reussit.
+          echo "Validation fonctionnelle reussie."
