@@ -6,6 +6,8 @@ import org.slf4j.LoggerFactory;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.HashSet;
+import java.util.Set;
 
 public class TaskManager {
 
@@ -160,17 +162,28 @@ public class TaskManager {
             );
         }
 
-        // Calculer le prochain ID disponible
-     int prochainIdDisponible = tachesChargees.stream()
-         .mapToInt(Task::getId)
-         .max()
-         .orElse(0) + 1;
+        // Valider les identifiants avant de modifier les tâches
+        Set<Integer> identifiants = new HashSet<>();
 
-     // Restaurer les tâches
-     this.taches.clear();
-     this.taches.addAll(tachesChargees);
+        for (Task tache : tachesChargees) {
 
-     // Mettre à jour le prochain identifiant
-     this.prochainId = prochainIdDisponible;
+            if (!identifiants.add(tache.getId())) {
+                throw new IllegalArgumentException(
+                    "Identifiant dupliqué : " + tache.getId()
+                );
+            }
+        }
+
+        // Calculer le prochain identifiant disponible
+        int prochainIdDisponible = tachesChargees.stream()
+            .mapToInt(Task::getId)
+            .max()
+            .orElse(0) + 1;
+
+        // Restaurer les tâches uniquement après validation
+        this.taches.clear();
+        this.taches.addAll(tachesChargees);
+
+        this.prochainId = prochainIdDisponible;
     }
 }
