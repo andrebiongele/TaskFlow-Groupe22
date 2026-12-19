@@ -76,6 +76,19 @@ public class Task {
     public void setEcheance(LocalDate echeance){
         this.echeance = echeance;
     }
+
+    public boolean estEnRetard(LocalDate dateReference) {
+
+    if (dateReference == null) {
+        throw new IllegalArgumentException(
+            "La date de référence est obligatoire."
+        );
+    }
+
+    return status != Status.TERMINEE
+        && echeance != null
+        && echeance.isBefore(dateReference);
+}
 }
 
 

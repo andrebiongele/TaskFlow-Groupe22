@@ -155,4 +155,91 @@ class TaskTest {
 
         assertEquals(Priorite.NORMALE, tache.getPriorite());
     }
+
+    @ParameterizedTest
+    @CsvSource({
+        "-1, true",
+        "0, false",
+        "1, false"
+    })
+    @DisplayName("Détection du retard autour de la date limite")
+    void verifierLimiteRetard(int decalage, boolean attendu) {
+
+        // Arrange
+        LocalDate reference = LocalDate.of(2026, 12, 18);
+
+        Task tache = new Task(
+            1,
+            "Livrer TaskFlow",
+            Priorite.ELEVEE,
+            reference.plusDays(decalage)
+        );
+
+        // Act
+        boolean resultat = tache.estEnRetard(reference);
+
+        // Assert
+        assertEquals(attendu, resultat);
+    }
+
+    @Test
+    @DisplayName("Une tâche terminée ne peut pas être en retard")
+    void tacheTermineeNonEnRetard() {
+
+        // Arrange
+        LocalDate reference = LocalDate.of(2026, 12, 18);
+
+        Task tache = new Task(
+            1,
+            "Livrer TaskFlow",
+            Priorite.ELEVEE,
+            reference.minusDays(1),
+            Status.TERMINEE
+        );
+
+        // Act
+        boolean resultat = tache.estEnRetard(reference);
+
+        // Assert
+        assertFalse(resultat);
+    }
+
+    @Test
+    @DisplayName("Une tâche sans échéance ne peut pas être en retard")
+    void tacheSansEcheanceNonEnRetard() {
+
+        // Arrange
+        LocalDate reference = LocalDate.of(2026, 12, 18);
+
+        Task tache = new Task(
+            1,
+            "Réviser Maven",
+            Priorite.NORMALE,
+            null
+        );
+
+        // Act
+        boolean resultat = tache.estEnRetard(reference);
+
+        // Assert
+        assertFalse(resultat);
+    }
+
+    @Test
+    @DisplayName("Une date de référence nulle est refusée")
+    void refuserDateReferenceNulle() {
+
+        // Arrange
+        Task tache = new Task(
+            1,
+            "Réviser Git",
+            Priorite.NORMALE,
+            null
+        );
+
+        // Act et Assert
+        assertThrows(IllegalArgumentException.class, () ->
+            tache.estEnRetard(null)
+        );
+    }
 }
