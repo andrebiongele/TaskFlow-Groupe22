@@ -125,6 +125,52 @@ Sous macOS, Linux ou un environnement Bash compatible :
 
 Le script construit l'application et rejoue les huit scénarios historiques du mini-projet 1.
 
+## Intégration continue (D1)
+
+Chaque pull request vers `main` et chaque push sur `main` déclenchent le workflow GitHub Actions [`.github/workflows/ci.yml`](.github/workflows/ci.yml). Le job `build` s'exécute sur `ubuntu-latest` :
+
+| Step | Rôle |
+|---|---|
+| Récupérer le code | `actions/checkout@v7.0.1` |
+| Installer Java 21 avec cache Maven | `actions/setup-java@v6.3.0` (Temurin, `cache: maven`) |
+| Construire et tester | `./mvnw -B verify` : compilation, tests JUnit, rapport JaCoCo, Fat JAR |
+| Valider le scénario fonctionnel | Exécution du Fat JAR sur un scénario et comparaison `diff -u` (voir D2) |
+
+- Un test ou un scénario en échec rend le job `build` rouge : la pull request ne doit pas être fusionnée.
+- Aucun test n'est ignoré (`-DskipTests` et `@Disabled` sont interdits).
+- La clé `RAPPORTS_CLE` est fournie par un secret du dépôt (Settings > Secrets and variables > Actions). Sa valeur n'apparaît jamais dans le dépôt ni dans les logs.
+
+Pour reproduire la vérification du pipeline en local, à la racine du dépôt, dans Git Bash :
+
+```bash
+./mvnw -B clean verify
+```
+
+Résultat attendu : `Tests run: …, Failures: 0, Errors: 0` puis `BUILD SUCCESS`.
+
+## Tests de configuration (B5)
+
+[`ConfigurationTest`](src/test/java/taskflow/ConfigurationTest.java) vérifie `Configuration.charger(...)` sans lire ni modifier les variables système réelles : chaque test fournit ses propres valeurs, et la clé de test est générée en mémoire (`UUID`).
+
+| Cas vérifié | Résultat attendu |
+|---|---|
+| `APP_ENV` absent | Profil `dev` |
+| Profils `dev`, `test`, `prod` | URL du fichier du profil, chemins communs de `application.properties` |
+| Variable d'environnement définie | Elle l'emporte sur les fichiers |
+| Paramètre Java `-D` défini | Il l'emporte sur la variable d'environnement |
+| `RAPPORTS_CLE` absente, vide ou trop courte | Refus avec un message qui nomme `RAPPORTS_CLE`, sans afficher la valeur |
+| `-Drapports.cle` vide | Refus, sans revenir à la variable d'environnement |
+| `APP_ENV` inconnu | Refus avec un message qui nomme `APP_ENV` |
+| Masquage | Quatre premiers caractères suivis de `****` |
+
+Pour lancer uniquement ces tests :
+
+```bash
+./mvnw clean test -Dtest=ConfigurationTest
+```
+
+Résultat attendu : `Tests run: 12, Failures: 0, Errors: 0, Skipped: 0`.
+
 ## Persistance
 
 Les tâches sont sauvegardées dans `data/tasks.properties`, relativement au répertoire de travail de l'application.
@@ -248,6 +294,7 @@ Le dossier `out/` est produit localement lors de la compilation et n'est pas un 
 - Organisation agile, répartition, itérations et décisions : [`docs/organisation.md`](docs/organisation.md).
 - Architecture, responsabilités et persistance : [`docs/architecture.md`](docs/architecture.md).
 - Gestion du travail : Issues, branches de fonctionnalité, pull requests et revue par un autre membre avant fusion dans `main`.
+- Depuis le MP3, une pull request n'est fusionnée que si le job `build` du pipeline CI est vert (voir [Intégration continue](#intégration-continue-d1)).
 
 ## 10. Remise
 
