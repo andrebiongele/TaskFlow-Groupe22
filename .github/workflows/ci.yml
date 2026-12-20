@@ -40,6 +40,7 @@ jobs:
 
       # D2 : Validation fonctionnelle du Fat JAR.
       - name: Valider le scenario fonctionnel
+        id: validation-fat-jar
         shell: bash
         env:
           APP_ENV: test
@@ -117,3 +118,40 @@ jobs:
 
           # Confirmation uniquement si la comparaison reussit.
           echo "Validation fonctionnelle reussie."
+
+          printf 'jar=%s\n' "$jar" >> "$GITHUB_OUTPUT"
+      # D3 : Preparation du Fat JAR teste.
+      - name: Preparer le Fat JAR teste
+        shell: bash
+        env:
+          FAT_JAR: ${{ steps.validation-fat-jar.outputs.jar }}
+        run: |
+          set -euo pipefail
+
+          test -s "$FAT_JAR"
+
+          mkdir -p target/docker
+
+          cp "$FAT_JAR" target/docker/taskflow.jar
+
+          cmp "$FAT_JAR" target/docker/taskflow.jar
+
+          test -f target/site/jacoco/index.html
+
+          echo "Fat JAR et rapport JaCoCo disponibles."
+
+      # D3 : Publication du JAR.
+      - name: Publier le Fat JAR
+        uses: actions/upload-artifact@v7
+        with:
+          name: taskflow-jar
+          path: target/docker/taskflow.jar
+          if-no-files-found: error
+
+      # D3 : Publication du rapport de couverture.
+      - name: Publier le rapport JaCoCo
+        uses: actions/upload-artifact@v7
+        with:
+          name: rapport-jacoco
+          path: target/site/jacoco/
+          if-no-files-found: error
