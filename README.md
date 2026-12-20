@@ -46,6 +46,8 @@ Le menu prévu dans la version intégrée est :
 5. Terminer une tâche
 6. Modifier la priorité
 7. Retirer une échéance
+8. Exporter les tâches vers Excel
+9. Générer le rapport quotidien
 0. Quitter
 ==============================
 ```
@@ -217,6 +219,233 @@ Le dossier de destination doit exister. Si le fichier existe déjà, il peut êt
 Les erreurs techniques sont enregistrées dans logs/taskflow.log.
 
 L'exportation est indépendante de la sauvegarde des tâches.
+
+## Rapport quotidien (B3 et B4)
+
+La version 1.2.0 de TaskFlow introduit une fonctionnalité de génération de rapports quotidiens permettant aux utilisateurs de consulter l'état d'avancement de leurs tâches.
+
+Cette fonctionnalité comprend deux composantes : le service de génération du rapport (B3) et son intégration au menu principal (B4).
+
+### Génération du rapport quotidien (B3)
+
+La classe `RapportService` permet de produire un résumé quotidien à partir de la liste actuelle des tâches et d'une date de référence.
+
+Elle utilise la méthode suivante :
+
+```java
+public String genererResume(
+    List<Task> taches,
+    LocalDate dateReference
+);
+```
+
+Le rapport présente les statistiques suivantes :
+
+- Le nombre de tâches à faire (`A_FAIRE`).
+- Le nombre de tâches terminées (`TERMINEE`).
+- Le nombre de tâches en retard.
+
+La détection des retards repose sur la méthode existante `Task.estEnRetard(LocalDate)`, ce qui permet de réutiliser les règles métier déjà présentes dans l'application.
+
+Le service prend également en charge les listes de tâches vides.
+
+Il ne réalise aucun appel réseau et ne dépend pas directement de la configuration.
+
+### Intégration au menu principal (B4)
+
+La génération du rapport quotidien est accessible à partir de l'option 9 du menu principal :
+
+```text
+9. Générer le rapport quotidien
+```
+
+Lorsque cette option est sélectionnée, TaskFlow :
+
+1. Récupère la liste actuelle des tâches.
+2. Génère le résumé à partir de la date du jour.
+3. Affiche le nombre de tâches à faire, terminées et en retard.
+4. Affiche l'URL configurée du service de rapports.
+5. Affiche la clé de configuration sous une forme masquée.
+6. Confirme la simulation de l'envoi du rapport.
+7. Retourne au menu principal.
+
+L'envoi du rapport est simulé localement, sans effectuer de requête HTTP.
+
+Cette opération ne modifie pas les tâches et ne déclenche aucune sauvegarde.
+
+### Sécurité et configuration
+
+Les paramètres du service de rapports sont obtenus à partir de la classe `Configuration`.
+
+La clé de configuration n'est jamais affichée intégralement. Seuls ses quatre premiers caractères sont présentés, suivis de quatre astérisques.
+
+Exemple fictif :
+
+```text
+Clé masquée : TEST****
+```
+
+La valeur complète de la clé ne doit jamais être inscrite dans le dépôt, les journaux ou les captures de validation.
+
+### Tests et validation
+
+Les fonctionnalités B3 et B4 sont vérifiées à l'aide de tests unitaires JUnit 5.
+
+Les tests couvrent notamment :
+
+- La génération d'un rapport avec une liste vide.
+- Le comptage des tâches à faire et terminées.
+- La détection des tâches en retard.
+- Les échéances passées, présentes et futures.
+- Le traitement des tâches terminées.
+- L'affichage du rapport depuis le menu.
+- Le masquage de la clé.
+- Le retour au menu principal.
+
+Les classes de test sont :
+
+```text
+src/test/java/taskflow/RapportServiceTest.java
+src/test/java/taskflow/ConsoleUIRapportTest.java
+```
+
+La commande de validation est :
+
+```bash
+./mvnw clean verify
+```
+
+Sous Windows PowerShell :
+
+```powershell
+.\mvnw.cmd clean verify
+```
+
+Lors de la validation locale des fonctionnalités B3 et B4, les résultats suivants ont été obtenus :
+
+```text
+Tests run: 78
+Failures: 0
+Errors: 0
+Skipped: 0
+
+BUILD SUCCESS
+```
+
+Ces résultats correspondent à une validation locale. La suite complète doit être exécutée de nouveau sur la version finale du projet.
+
+---
+
+## Validation fonctionnelle dans GitHub Actions (D2)
+
+Le pipeline d'intégration continue de TaskFlow comprend une étape de validation fonctionnelle permettant de vérifier le fonctionnement du fichier JAR exécutable.
+
+Cette étape est définie dans le fichier :
+
+```text
+.github/workflows/ci.yml
+```
+
+### Fonctionnement de la validation
+
+Après la compilation et l'exécution des tests avec Maven, le pipeline effectue les opérations suivantes :
+
+1. Identifie le Fat JAR généré par Maven.
+2. Exclut le fichier `original-taskflow-*.jar`.
+3. Crée un répertoire temporaire isolé.
+4. Configure le profil d'exécution `test`.
+5. Injecte le secret `RAPPORTS_CLE` depuis GitHub Actions.
+6. Exécute le scénario fonctionnel `01-liste-vide.txt`.
+7. Capture la sortie de l'application.
+8. Compare les résultats avec la référence attendue.
+9. Fait échouer le pipeline si une différence est détectée.
+
+### Scénario fonctionnel
+
+Le scénario utilisé est :
+
+```text
+verification/scenarios/01-liste-vide.txt
+```
+
+Il contient les commandes suivantes :
+
+```text
+4
+0
+```
+
+Ce scénario permet de vérifier l'affichage d'une liste de tâches vide ainsi que la fermeture normale de l'application.
+
+La référence historique correspondante est conservée dans :
+
+```text
+verification/references/01-liste-vide.txt
+```
+
+### Adaptation de la référence historique
+
+Afin de préserver la compatibilité avec les scénarios des mini-projets précédents, la référence historique demeure inchangée.
+
+Le pipeline utilise la commande `awk` pour adapter temporairement la référence en ajoutant les options 8 et 9 du menu.
+
+La référence adaptée est enregistrée dans un fichier temporaire :
+
+```text
+reference-mp3.txt
+```
+
+Cette approche permet de conserver les fichiers historiques tout en vérifiant le menu de la version 1.2.0.
+
+### Comparaison des résultats
+
+La validation utilise la commande suivante :
+
+```bash
+diff -u \
+  "$dossier/reference-mp3.txt" \
+  "$dossier/sortie.txt"
+```
+
+Cette commande compare la sortie réelle du Fat JAR avec la référence adaptée.
+
+Si une différence est détectée, l'étape échoue et le pipeline signale une erreur.
+
+### Sécurité
+
+Le pipeline utilise le profil :
+
+```text
+APP_ENV=test
+```
+
+La clé du service de rapports est fournie à l'aide du secret GitHub Actions :
+
+```text
+RAPPORTS_CLE
+```
+
+La valeur du secret n'est jamais inscrite directement dans le fichier `ci.yml`.
+
+Les données utilisées pendant le scénario sont placées dans un répertoire temporaire afin de ne pas modifier les fichiers de données du dépôt.
+
+### Résultat attendu
+
+La validation est considérée comme réussie lorsque :
+
+- Le projet compile correctement.
+- Les tests unitaires réussissent.
+- Le Fat JAR est exécuté.
+- Le scénario fonctionnel se termine normalement.
+- La comparaison avec `diff -u` ne révèle aucune différence.
+
+Le pipeline affiche alors :
+
+```text
+Validation fonctionnelle reussie.
+```
+
+La preuve finale de validation doit être une capture réelle d'une exécution réussie dans GitHub Actions.
 
 ## 8. Organisation du projet
 
