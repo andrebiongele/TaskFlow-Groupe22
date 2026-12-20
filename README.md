@@ -88,14 +88,14 @@ Aucune installation de Maven ou de bibliothèque externe n'est nécessaire pour 
 git clone https://github.com/andrebiongele/TaskFlow-Groupe22.git
 cd TaskFlow-Groupe22
 ./mvnw clean package
-java -jar target/taskflow-1.2.0-SNAPSHOT.jar
+java -jar target/taskflow-1.2.0.jar
 ```
 
 Sous Windows :
 
 ```powershell
 .\mvnw.cmd clean package
-java -jar target/taskflow-1.2.0-SNAPSHOT.jar
+java -jar target/taskflow-1.2.0.jar
 ```
 
 ### Vérifications automatisées
