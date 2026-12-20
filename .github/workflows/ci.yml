@@ -155,3 +155,74 @@ jobs:
           name: rapport-jacoco
           path: target/site/jacoco/
           if-no-files-found: error
+  # E1 : Livraison continue sur GHCR.
+  publier:
+    name: publier
+    needs: build
+
+    if: ${{ success() && github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+
+    runs-on: ubuntu-latest
+
+    permissions:
+      contents: read
+      packages: write
+
+    steps:
+      - name: Recuperer le code
+        uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Telecharger le Fat JAR teste
+        uses: actions/download-artifact@v8
+        with:
+          name: taskflow-jar
+          path: target/docker/
+
+      - name: Verifier le Fat JAR
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          test -s target/docker/taskflow.jar
+
+          echo "Fat JAR teste disponible."
+
+      - name: Authentification GHCR
+        shell: bash
+        env:
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+
+          printf '%s' "$GHCR_TOKEN" |
+            docker login ghcr.io \
+              --username "$GITHUB_ACTOR" \
+              --password-stdin
+
+      - name: Construire et publier l'image
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          image="ghcr.io/andrebiongele/taskflow"
+          tag="run-${GITHUB_RUN_NUMBER}-${GITHUB_RUN_ATTEMPT}"
+
+          docker buildx create \
+            --name taskflow-builder \
+            --driver docker-container \
+            --use
+
+          docker buildx build \
+            --platform linux/amd64,linux/arm64 \
+            --label "org.opencontainers.image.source=https://github.com/${GITHUB_REPOSITORY}" \
+            --label "org.opencontainers.image.revision=${GITHUB_SHA}" \
+            --tag "$image:$tag" \
+            --push .
+
+          echo "Image publiee : $image:$tag"
+
+      - name: Deconnexion GHCR
+        if: always()
+        run: docker logout ghcr.io
