@@ -1,0 +1,25 @@
+services:
+  taskflow:
+    image: taskflow:1.2.0
+
+    build:
+      context: .
+      dockerfile: Dockerfile
+
+    env_file:
+      - .env
+
+    environment:
+      APP_ENV: ${APP_ENV:-dev}
+      TASKFLOW_DONNEES: /app/data/tasks.properties
+      TASKFLOW_EXPORTS: /app/exports
+
+    stdin_open: true
+    tty: true
+
+    volumes:
+      - taskflow-data:/app/data
+      - ./exports:/app/exports
+
+volumes:
+  taskflow-data:

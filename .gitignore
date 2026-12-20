@@ -41,3 +41,6 @@ out/
 
 # Configuration locale et secrets
 .env
+
+# Exports Excel locaux
+/exports/
